@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Plugin copy of `nune`. Claude's PATH lists the plugin's bin/ after your own PATH,
+# so a globally installed nune (npm install -g ./cli) always runs first.
+# This shim only runs when nune is not installed globally.
+echo '{"ok":false,"command":"nune","summary":"nune is not installed. From the nune repo run: cd cli && npm install && npm run build && npm install -g .","results":[],"next":"Install the CLI, then run the command again."}'
+exit 2

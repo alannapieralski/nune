@@ -1,0 +1,12 @@
+{
+  "name": "nune",
+  "description": "Numiko front-end ticket workflow for Claude Code: /ticket, /estimate, /nune:pr and the nune verification CLI.",
+  "owner": { "name": "Alan Napieralski" },
+  "plugins": [
+    {
+      "name": "nune",
+      "source": "./plugin",
+      "description": "Run front-end Jira tickets from estimate to verified code, with the nune CLI for local verification."
+    }
+  ]
+}
