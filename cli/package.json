@@ -1,0 +1,28 @@
+{
+  "name": "nune",
+  "version": "0.1.0",
+  "description": "Prove ticket work on a local site: checks, page audits and visual diffs with one JSON result.",
+  "type": "module",
+  "bin": { "nune": "dist/nune.js" },
+  "engines": { "node": ">=20" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "pixelmatch": "^6.0.0",
+    "playwright-core": "^1.49.0",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pngjs": "^6.0.5",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
