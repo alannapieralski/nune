@@ -1,9 +1,9 @@
 # S playbook (under 4 hours)
 
-Copy these steps into the todo list. Models: sonnet, medium. Up to two review rounds.
+Copy these steps into the todo list. Research in this thread. Reviewers: sonnet, medium. Up to two review rounds.
 
 1. Phase 1: `nune start <KEY>`, `nune env` on Drupal, then write `context.md`.
-2. Phase 2: code and ticket researchers, plus back end if needed, in parallel in one message, then rate effort and merge danger from the findings.
+2. Phase 2: read the code, the ticket's comments and links, and the back end if needed, yourself, no researcher agent, then rate effort and merge danger.
 3. Phase 3: up to 4 questions. Park the rest as assumptions the user accepts.
 4. Phase 4: brief and a short plan (steps and files). Ticket criteria word for word, each with its proof. Vague ones flagged, new ones marked `(proposed)`. Gate 1.
 5. Phase 5: fixtures if no page shows the change. Baselines if merge danger is Moderate or High, or config will change.

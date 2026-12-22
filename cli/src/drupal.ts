@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
@@ -43,31 +43,62 @@ function drushJson(config: ProjectConfig, repoRoot: string, args: string[]): { d
   try { return { data: JSON.parse(text), error: '' }; } catch { return { data: null, error: 'drush did not return JSON' }; }
 }
 
-function siteStatus(config: ProjectConfig): Promise<number | null> {
+const PHP_FATAL = /(?:<b>Fatal error<\/b>:|^(?:PHP )?Fatal error:)[^\n]*/m;
+
+function siteResponse(config: ProjectConfig): Promise<{ status: number; fatal?: string } | null> {
   const url = config.baseUrl!;
   const options = { timeout: 30_000, rejectUnauthorized: config.ignoreHttpsErrors !== true };
   return new Promise((done) => {
-    const req = (url.startsWith('https:') ? httpsRequest : httpRequest)(url, options, (res) => { res.resume(); done(res.statusCode ?? null); });
+    const req = (url.startsWith('https:') ? httpsRequest : httpRequest)(url, options, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('error', () => done(null));
+      res.on('end', () => done({ status: res.statusCode!, fatal: PHP_FATAL.exec(body)?.[0].replace(/<[^>]+>/g, '').slice(0, 300) }));
+    });
     req.on('timeout', () => req.destroy());
     req.on('error', () => done(null));
     req.end();
   });
 }
 
+type Package = { name: string; version: string; source?: { reference?: string } };
+
+const packageId = (p: Package) => (p.version.includes('dev') ? `${p.version}#${p.source?.reference}` : p.version);
+
+function checkPackages(config: ProjectConfig, repoRoot: string): EnvCheck[] {
+  const lockFile = join(repoRoot, 'composer.lock');
+  if (!existsSync(lockFile)) return [];
+  const fix = 'Run composer install in the container, then drush cr';
+  const fail = (detail: string): EnvCheck[] => [{ name: 'packages', ok: false, detail, fix }];
+  const r = runInContainer(config, repoRoot, ['cat', 'vendor/composer/installed.json']);
+  if (r.code !== 0) return fail(`Cannot read vendor/composer/installed.json: ${lastLine(r.stderr)}`);
+  const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
+  const installed = JSON.parse(r.stdout.toString());
+  const have = new Map((installed.packages as Package[]).map((p) => [p.name, packageId(p)]));
+  const wanted: Package[] = [...lock.packages, ...(installed.dev === false ? [] : lock['packages-dev'] ?? [])];
+  const wrong = wanted.filter((p) => have.get(p.name) !== packageId(p));
+  if (!wrong.length) return [{ name: 'packages', ok: true, detail: `${wanted.length} packages match composer.lock` }];
+  const first = wrong.slice(0, 3).map((p) => `${p.name} ${have.get(p.name) ?? 'missing'}, lock has ${packageId(p)}`);
+  return fail(`${wrong.length} packages differ from composer.lock: ${first.join('; ')}`);
+}
+
 export async function checkEnv(config: ProjectConfig, repoRoot: string): Promise<EnvCheck[]> {
   if (!config.baseUrl) throw new ConfigError('No baseUrl in the project config.');
   if (!isLocalUrl(config.baseUrl)) throw new GuardrailError(`Refused: ${config.baseUrl} is not a local host.`);
-  const status = await siteStatus(config);
+  const response = await siteResponse(config);
+  const broken = response !== null && (response.status >= 500 || response.fatal !== undefined);
   const site: EnvCheck = {
-    name: 'site', ok: status !== null && status < 500,
-    detail: status === null ? `${config.baseUrl} is not reachable` : `${config.baseUrl} returned ${status}`,
-    ...(status === null ? { fix: 'Start the local site' } : status >= 500 ? { fix: 'Run composer install in the container, then read the site log' } : {}),
+    name: 'site', ok: response !== null && !broken,
+    detail: response === null ? `${config.baseUrl} is not reachable` : `${config.baseUrl} returned ${response.status}${response.fatal ? `: ${response.fatal}` : ''}`,
+    ...(response === null ? { fix: 'Start the local site' } : broken ? { fix: 'Run composer install in the container, then read the site log' } : {}),
   };
+  const packages = checkPackages(config, repoRoot);
   const boot = drushJson(config, repoRoot, ['status']);
   if (boot.data?.bootstrap !== 'Successful') {
-    return [site, { name: 'drush', ok: false, detail: `Drupal did not boot: ${boot.error || 'no bootstrap'}`, fix: 'Check the containers are up, then run composer install in the container' }];
+    return [site, ...packages, { name: 'drush', ok: false, detail: `Drupal did not boot: ${boot.error || 'no bootstrap'}`, fix: 'Check the containers are up, then run composer install in the container' }];
   }
-  const results: EnvCheck[] = [site, { name: 'drush', ok: true, detail: `Drupal ${boot.data['drupal-version']}` }];
+  const results: EnvCheck[] = [site, ...packages, { name: 'drush', ok: true, detail: `Drupal ${boot.data['drupal-version']}` }];
 
   const updates = drushJson(config, repoRoot, ['updatedb:status']);
   const pending = Object.keys(updates.data ?? {}).length;

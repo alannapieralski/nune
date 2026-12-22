@@ -14,6 +14,8 @@ Look for bugs, logic errors, security problems and performance problems. Check t
 
 When the diff changes something a user clicks, types or opens, look for the states the evidence missed: Escape, focus after close, a short viewport, a resize while open, empty and very long content. Prove a fault with `nune page <page> --steps <file>`, with the steps file in a temporary folder. The format is in `${CLAUDE_PLUGIN_ROOT}/skills/verify-site/references/steps-and-fixtures.md`. For back-end changes, look at cache tags and contexts, access checks, escaping, and what happens to existing content.
 
+If your brief asks for a quick pass, read the diff for obvious bugs only. Skip the hunt for missed states.
+
 In round 2 your brief lists the issues that were fixed. Check those fixes and what they touch. Do not review the whole diff again.
 
 - Every issue needs proof: a failing command with its output, the quoted line and the rule it breaks, or steps that reproduce it. No proof, no issue.

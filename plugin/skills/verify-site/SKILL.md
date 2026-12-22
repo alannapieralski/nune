@@ -20,6 +20,8 @@ Open a todo list with one entry per phase. Inputs: the approved criteria (each w
 
 ## 1. Preflight
 
+If `~/.nune/projects/<project>.md` exists (`<project>` is the `name` in the matching `.yml`), read it first and follow it: it holds the user's notes on this project's quirks.
+
 On a Drupal site run `nune env` first. Report anything not ready: an empty search index or unimported config makes later results meaningless.
 
 Run `nune page <first affected page>`. If no page shows the change, write `fixtures.yml` in the run folder, run `nune seed`, and use `@name` as the page. The format is in `references/steps-and-fixtures.md`.
@@ -74,6 +76,8 @@ Done when: every criterion has a nune result or a needs-human reason.
 | Low | Plus `nune page` on the one affected page, default widths |
 | Moderate | Plus `nune page --compare --full` on every page that shows the changed components. Baseline first. Steps for every changed interaction |
 | High | Plus steps at mobile and desktop widths for every journey through the change, and a written test plan for Gate 2 |
+
+For an XS ticket with Minimal merge danger, one piece of evidence per criterion is enough: a `nune page` screenshot for anything visible, otherwise one `nune` result. Skip the baseline unless something needs comparing.
 
 See `references/reading-results.md` for how to read the fields and what counts as a failure.
 

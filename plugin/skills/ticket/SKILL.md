@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Ticket mode
 
-You run one Jira ticket, front end and any Drupal back end it needs, from research to verified code. The user decides twice: Gate 1 (approve the plan) and Gate 2 (check the evidence). Research and review run in their own agents, so this thread keeps only summaries and has room to implement.
+You run one Jira ticket, front end and any Drupal back end it needs, from research to verified code. The user decides twice: Gate 1 (approve the plan) and Gate 2 (check the evidence). Review always runs in its own agents. Research does too for M and L, so this thread keeps only summaries and has room to implement. For XS and S you research here: the handover costs more than the context.
 
 Bundled files live next to this one. Put the absolute path of this folder in every agent brief, and start each brief with `Read <path>/worker.md before anything else.`
 
@@ -36,14 +36,16 @@ Open the todo list (TaskCreate) with one entry per phase below, each with its "D
 
 Mark each phase with `nune stage <name>`, using the name in brackets. Before you wait at a gate, run `nune stage gate-1` or `nune stage gate-2`, so waiting is not counted as work.
 
-1. **Context** [context]. Run `nune start <KEY>`, and on a Drupal site `nune env`. Report anything not ready and ask before `nune env --fix`: it discards unexported config. Read the Jira description and criteria once, yourself, asking for only those fields. Write `context.md` in the run folder: the key, criteria word for word, the user's context, links and the site's page names. Every agent reads this file instead of fetching the ticket again. Done when the file exists.
-2. **Research and size** [research]. Start the researchers in parallel in ONE message, one brief each, each naming `context.md`:
-   - Code (`nune:researcher`): components, templates, where they are used, and what the branch already has.
-   - Ticket (`nune:researcher`): comments, linked issues, Confluence and Slack only. It flags where comments and criteria disagree.
-   - Design (`nune:researcher`): only when a Figma link exists.
-   - Back end (`nune:backend-researcher`): only when the ticket may touch PHP, config, fields, migrations or an API.
+1. **Context** [context]. Run `nune start <KEY>`, and on a Drupal site `nune env`. Report anything not ready and ask before `nune env --fix`: it discards unexported config. Read the Jira description and criteria once, yourself, asking for only those fields. Write `context.md` in the run folder: the key, criteria word for word, the user's context, links and the site's page names. If `~/.nune/projects/<project>.md` exists (`<project>` is the `name` in the matching `.yml`), copy it into `context.md` under `Project notes` and follow it. It is optional and free text. Every agent reads this file instead of fetching the ticket again. Done when the file exists.
+2. **Research and size** [research]. Pick who researches from `--effort`, or without it from how big the ticket looks:
+   - XS and S: research in this thread. Start no researcher agent. Read the code (components, templates, where they are used, what the branch already has), the back end when the ticket may touch PHP, config, fields, migrations or an API, for S the ticket's comments and linked sources, and the design when a Figma link exists.
+   - M and L: start the researchers in parallel in ONE message, one brief each, each naming `context.md`:
+     - Code (`nune:researcher`): components, templates, where they are used, and what the branch already has.
+     - Ticket (`nune:researcher`): comments, linked issues, Confluence and Slack only. It flags where comments and criteria disagree.
+     - Design (`nune:researcher`): only when a Figma link exists.
+     - Back end (`nune:backend-researcher`): only when the ticket may touch PHP, config, fields, migrations or an API.
 
-   With `--effort XS`, start only the code researcher, or only the back-end one for a back-end ticket. Then rate effort and merge danger yourself from the summaries, using `../estimate/references/levels.md`. Rate the work that is left, not what the branch already has. Do not start the estimator. Add the findings (facts and pointers, not your reasoning) to `context.md`. Done when both ratings have a reason.
+   Then rate effort and merge danger yourself, using `../estimate/references/levels.md`. Rate the work that is left, not what the branch already has. Do not start the estimator. If research here shows the ticket is M or L, start the agents for what you have not read. Add the findings (facts and pointers, not your reasoning) to `context.md`. Done when both ratings have a reason.
 3. **Questions** [questions]. Stay in this thread and use AskUserQuestion. Limit by effort (table). Ask one at a time from M upwards. Each is answered or parked as an assumption the user accepts. Done when none is open.
 4. **Brief and plan** [plan]. Write the brief in this format and keep the ticket's criteria word for word:
 
@@ -58,7 +60,7 @@ Exit: every AC has evidence, both reviews PASS or every confirmed issue is fixed
 ```
 
    Flag vague criteria. Mark every addition as `(proposed)`. A new text field gets a long value and an empty value in its proof. Add the plan at the depth effort sets. Done when the user answers **Gate 1**: approve, change or stop. With `--plan-only`, stop here, run `nune stop` and say so. After approval add the brief to `context.md`.
-5. **Set up and baseline** [baseline]. Write `fixtures.yml` in the run folder (format: `../verify-site/references/steps-and-fixtures.md`) and run `nune seed` when no existing page shows the change. Back-end config work: `nune config --baseline`. Merge danger Moderate or High: use the `nune:verify-site` skill (Skill tool) for `nune page --baseline` on the affected pages. All before any code changes. Done when the baselines exist.
+5. **Set up and baseline** [baseline]. Write `fixtures.yml` in the run folder (format: `../verify-site/references/steps-and-fixtures.md`) and run `nune seed` when no existing page shows the change. Back-end config work: `nune config --baseline`. XS with Minimal merge danger takes no baseline unless something needs comparing. Merge danger Moderate or High: use the `nune:verify-site` skill (Skill tool) for `nune page --baseline` on the affected pages. All before any code changes. Done when the baselines exist.
 6. **Implement** [implement]. You are the one writer. For back-end work read `references/backend.md` first. Run single tests as you go. Nothing is committed. Done when `nune check --changed` passes, and `nune config` too if config changed. Fix lint now: reviewers are for judgement, not for what a tool can find.
 7. **Runtime check** [runtime-check]. Use the `nune:verify-site` skill, at the depth merge danger sets, before any review. Anything a user clicks, types or opens gets a steps file. Save the results to `evidence.md` in the run folder. Done when every criterion has a result.
 8. **Review** [review]. Start `nune:code-reviewer` and `nune:standards-reviewer` in parallel in ONE message. See Reviews. Done when both PASS, or the round limit.
@@ -70,18 +72,18 @@ Run `nune stop` whenever the run ends or stops early, for any reason.
 
 | Effort | Research | Questions | Plan | Model for code review | Review rounds |
 |---|---|---|---|---|---|
-| XS | Code | Up to 2 | Three-line brief | sonnet, medium | 1 |
-| S | Code, ticket | Up to 4 | Brief and short plan | sonnet, medium | Up to 2 |
-| M | Code, ticket, design | Up to 6, one at a time | Full plan | opus, high | Up to 2 |
+| XS | Code, in this thread | Up to 2 | Three-line brief | sonnet, low: obvious bugs only | 1 |
+| S | Code, ticket, in this thread | Up to 4 | Brief and short plan | sonnet, medium | Up to 2 |
+| M | Code, ticket, design agents | Up to 6, one at a time | Full plan | opus, high | Up to 2 |
 | L | As M | As M | Split into vertical slices | opus, high | Per slice |
 
-Research runs before the rating, so the table's research column applies when `--effort` is given. Otherwise start code and ticket, plus design and back end where they apply. Researchers and the standards reviewer always use sonnet at medium effort. An L ticket stops after the split. Each slice then runs as its own `/ticket` with its own effort level (see `playbooks/l.md`).
+Without `--effort`, research runs before the rating, so judge the size from the ticket first. Researcher agents and the standards reviewer always use sonnet at medium effort. Both reviews run at every effort level. An L ticket stops after the split. Each slice then runs as its own `/ticket` with its own effort level (see `playbooks/l.md`).
 
 Merge danger sets how deep the runtime check goes; the verify-site skill holds the commands for each level. High also needs a written test plan and the user's sign-off at Gate 2. Rate up for hard-to-undo changes, personal data, permissions or open unknowns.
 
 ## Reviews
 
-1. Round 1: both reviewers at once, in one message (Agent tool, `subagent_type`, and `model` for the effort level). Give each the diff command, and the paths of `context.md` and `evidence.md`. Never give them your reasoning.
+1. Round 1: both reviewers at once, in one message (Agent tool, `subagent_type`, plus `model` and `effort` for the code reviewer from the Effort table). Never skip either. For XS, ask the code reviewer for a quick pass. Give each the diff command, and the paths of `context.md` and `evidence.md`. Never give them your reasoning.
 2. Each returns PASS, ISSUES or BLOCKED. Each issue carries proof: a failing command, the quoted line and the rule it breaks, or a reproduction.
 3. Wait for both, then check every issue yourself before touching code. Mark it confirmed or rejected with a reason. Fix all confirmed ones together.
 4. Run `nune check --changed` again, and the page checks the fixes could affect.

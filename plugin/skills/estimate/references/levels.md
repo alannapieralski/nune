@@ -91,12 +91,12 @@ The ratings are the user's. What each one changes in the workflow is the plugin'
 
 | Effort | Before implementation | Research and review | Model |
 | ------ | --------------------- | ------------------- | ----- |
-| XS | Three-line brief with acceptance criteria, confirmed in one reply. | Code research only. 1 review round. | Sonnet, medium effort. One agent. |
-| S | Brief and questions in chat. | Code and ticket research. Up to 4 questions. Up to 2 review rounds. | Sonnet, medium effort. One agent. |
+| XS | Three-line brief with acceptance criteria, confirmed in one reply. | Code research in the main thread. 1 review round, code review a quick pass. | Sonnet; code review at low effort. |
+| S | Brief and questions in chat. | Code and ticket research in the main thread. Up to 4 questions. Up to 2 review rounds. | Sonnet, medium effort. |
 | M | A plan, grill-me on open questions, and Gate 1 on the full plan. | Code, ticket and design research. Up to 2 review rounds. | Opus at high effort for the plan and code review. One writer, research in parallel. |
 | L | Solution design first: product review, architecture, program design, vertical slices. | Split into slices, each run with its own effort level. | One writer per slice. Parallel slices are parked. |
 
-Research agents always run in parallel. A back-end researcher joins when the ticket touches PHP, config, fields, migrations or an API. The code and standards reviewers run in parallel. The second round only checks fixes. Issues fixed after it are listed at Gate 2 as not reviewed again.
+For M and L, research agents run in parallel. A back-end researcher joins when the ticket touches PHP, config, fields, migrations or an API. The code and standards reviewers run in parallel. The second round only checks fixes. Issues fixed after it are listed at Gate 2 as not reviewed again.
 
 ## Merge danger (nune verification depth)
 

@@ -21,7 +21,7 @@ Browser order: `NUNE_CHROME_PATH` or `browserPath` in config, then Playwright's 
 
 For Drupal sites (`container` must be set):
 
-- `nune env` checks the site, Drupal boot, database updates, config drift and search indexes. `--fix` runs `updatedb`, `config:import`, `cache:rebuild` and `search-api:index`. The import discards config that is not exported.
+- `nune env` checks the site (a PHP fatal error in the response fails it), installed packages against `composer.lock`, Drupal boot, database updates, config drift and search indexes. `--fix` runs `updatedb`, `config:import`, `cache:rebuild` and `search-api:index`. The import discards config that is not exported.
 - `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. `nune unseed` removes them.
 - `nune config --baseline` exports the active config before you start. `nune config` lists only what the run changed. `nune config --write` merges only those changes into the sync folder and leaves existing drift out.
 - `nune drush <args>` runs drush in the container. It refuses site aliases and commands that drop, dump, sync or reinstall a database.
@@ -32,6 +32,8 @@ Set `NUNE_HOME` to move the home folder from `~/.nune`.
 ## Config
 
 `~/.nune/projects/<name>.yml`. The project is matched by the repository's top level (the main repository for worktrees) against `roots`.
+
+Optional `<name>.md` beside it holds free-text notes on the project's quirks. The `/ticket` and `verify-site` skills read it; the CLI does not.
 
 ```yaml
 name: sitekit

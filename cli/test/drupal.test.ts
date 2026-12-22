@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseErrors } from '../src/check.js';
 import { compareConfig } from '../src/configsync.js';
-import { assertSafeDrush } from '../src/drupal.js';
+import { assertSafeDrush, checkEnv } from '../src/drupal.js';
 import { parseFixtures } from '../src/fixtures.js';
 import { lintText, rulesFor } from '../src/lint.js';
 import { stageMinutes } from '../src/state.js';
@@ -92,6 +94,31 @@ describe('parsing and guards', () => {
     const at = (m: number) => new Date(m * 60_000).toISOString();
     const stamps = [['start', 0], ['implement', 5], ['stopped', 15], ['implement', 100], ['stopped', 101]].map(([stage, m]) => ({ stage: stage as string, at: at(m as number) }));
     expect([...stageMinutes(stamps)]).toEqual([['start', 5], ['implement', 11]]);
+  });
+});
+
+describe('broken site', () => {
+  it('fails a 200 page that holds a PHP fatal error', async () => {
+    const server = createServer((_, res) => res.end("<br />\n<b>Fatal error</b>:  Uncaught Error: Failed opening required 'autoload_runtime.php'"));
+    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+    const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const [site] = await checkEnv({ name: 'd', roots: [], baseUrl, container: '' }, tmp());
+    server.close();
+    expect(site).toMatchObject({ name: 'site', ok: false });
+    expect(site.detail).toContain('Fatal error:  Uncaught Error');
+  });
+
+  it('fails when installed packages differ from composer.lock', async () => {
+    const root = tmp();
+    mkdirSync(join(root, 'vendor', 'composer'), { recursive: true });
+    const write = (file: string, data: object) => writeFileSync(join(root, file), JSON.stringify(data));
+    const core = (version: string) => ({ name: 'drupal/core', version });
+    write('composer.lock', { packages: [core('11.4.0')], 'packages-dev': [{ name: 'a/dev', version: '1.0.0' }] });
+    const packages = async () => (await checkEnv({ name: 'd', roots: [], baseUrl: 'http://127.0.0.1:1', container: '' }, root)).find((c) => c.name === 'packages');
+    write('vendor/composer/installed.json', { dev: false, packages: [core('11.3.0')] });
+    expect(await packages()).toMatchObject({ ok: false, detail: expect.stringContaining('drupal/core 11.3.0, lock has 11.4.0') });
+    write('vendor/composer/installed.json', { dev: false, packages: [core('11.4.0')] });
+    expect(await packages()).toMatchObject({ ok: true });
   });
 });
 
