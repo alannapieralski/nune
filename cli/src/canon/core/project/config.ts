@@ -2,11 +2,20 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
+import { z } from 'zod';
 import { isRecord } from '../data/record.js';
 import { ConfigError, messageOf } from '../errors.js';
 import { gitTopLevel, mainRepoRoot } from '../git/git.js';
+import { projectConfigSchema } from './config_schema.js';
 import type { Project, ProjectConfig } from './config_types.js';
 import { projectsDir } from './paths.js';
+
+type ProjectCandidate = {
+  fileName: string;
+  settings: Record<string, unknown>;
+  name: string;
+  roots: string[];
+};
 
 const YAML_EXTENSION = /\.ya?ml$/;
 const HOME_SHORTHAND = '~';
@@ -44,29 +53,46 @@ function parseYamlFile(path: string): unknown {
   }
 }
 
-function readProjectConfig(fileName: string): ProjectConfig | null {
+/** Reads enough of a config to match it to a repository. The rest is checked once it matches. */
+function readProjectConfig(fileName: string): ProjectCandidate | null {
   const document = parseYamlFile(join(projectsDir(), fileName));
 
   if (!isRecord(document)) {
     return null;
   }
 
-  const config = document as ProjectConfig;
-  const name = config.name || fileName.replace(YAML_EXTENSION, '');
+  const name = String(document.name || fileName.replace(YAML_EXTENSION, ''));
   let roots: string[] = [];
 
-  if (Array.isArray(config.roots)) {
-    roots = config.roots.map(String);
+  if (Array.isArray(document.roots)) {
+    roots = document.roots.map(String);
   }
 
   return {
-    ...config,
+    fileName,
+    settings: document,
     name,
     roots,
   };
 }
 
-function loadProjectConfigs(): ProjectConfig[] {
+function validateConfig({ fileName, settings, name, roots }: ProjectCandidate): ProjectConfig {
+  const parsed = projectConfigSchema.safeParse({
+    ...settings,
+    name,
+    roots,
+  });
+
+  if (parsed.success) {
+    return parsed.data;
+  }
+
+  const path = join(projectsDir(), fileName);
+
+  throw new ConfigError(`Invalid config in ${path}:\n${z.prettifyError(parsed.error)}`);
+}
+
+function loadProjectConfigs(): ProjectCandidate[] {
   if (!existsSync(projectsDir())) {
     return [];
   }
@@ -77,7 +103,9 @@ function loadProjectConfigs(): ProjectConfig[] {
   return configs.filter((config) => config !== null);
 }
 
-function matchProject(configs: ProjectConfig[], mainRoot: string | null): ProjectConfig | null {
+function matchProject<Candidate extends {
+  roots: string[];
+}>(configs: Candidate[], mainRoot: string | null): Candidate | null {
   if (!mainRoot) {
     return null;
   }
@@ -93,16 +121,16 @@ function matchProject(configs: ProjectConfig[], mainRoot: string | null): Projec
 
 function resolveProject(cwd: string): Project {
   const mainRoot = mainRepoRoot(cwd);
-  const config = matchProject(loadProjectConfigs(), mainRoot);
+  const candidate = matchProject(loadProjectConfigs(), mainRoot);
 
-  if (!config || !mainRoot) {
+  if (!candidate || !mainRoot) {
     throw new ConfigError(
       `No project config matches ${mainRoot ?? cwd}. Run \`nune init\` in the repository, then edit ${projectsDir()}/<name>.yml.`,
     );
   }
 
   return {
-    config,
+    config: validateConfig(candidate),
     repoRoot: gitTopLevel(cwd) ?? mainRoot,
   };
 }

@@ -1,105 +1,55 @@
 import type { Locator, Page } from 'playwright-core';
-import { isRecord } from '../../../canon/core/data/record.js';
-import { isViewportSide } from '../page/viewport.js';
-import { expectSoon, isExpectation } from './expectation.js';
+import { z } from 'zod';
+import { expectSoon } from './expectation.js';
+import { expectationSchema, nameSchema, selectSchema, typeSchema, viewportSchema } from './step_schemas.js';
 
 type RunStep = (page: Page) => Promise<void>;
 type StepParser = (value: unknown) => RunStep | null;
 
 const STEP_TIMEOUT_MS = 5000;
-const SIDES_OF_A_VIEWPORT = 2;
 
-function isText(value: unknown): value is string {
-  return typeof value === 'string' && value !== '';
-}
+/** A parser for one kind of step: null when the value does not fit the schema. */
+function stepOf<Value>(schema: z.ZodType<Value>, run: (page: Page, value: Value) => Promise<unknown>): StepParser {
+  return function parseStepValue(input) {
+    const parsed = schema.safeParse(input);
 
-function isViewport(value: unknown): value is [number, number] {
-  return Array.isArray(value) && value.length === SIDES_OF_A_VIEWPORT && value.every(isViewportSide);
-}
-
-function onElement(use: (element: Locator) => Promise<unknown>): StepParser {
-  return function parseElementStep(selector) {
-    if (!isText(selector)) {
+    if (!parsed.success) {
       return null;
     }
 
     return async (page) => {
-      await use(page.locator(selector));
+      await run(page, parsed.data);
     };
   };
 }
 
-const parsePress: StepParser = function parsePress(key) {
-  if (!isText(key)) {
-    return null;
-  }
+function onElement(use: (element: Locator) => Promise<unknown>): StepParser {
+  return stepOf(nameSchema, (page, selector) => use(page.locator(selector)));
+}
 
-  return (page) => page.keyboard.press(key);
-};
+const parsePress = stepOf(nameSchema, (page, key) => page.keyboard.press(key));
 
-const parseType: StepParser = function parseType(value) {
-  if (!isRecord(value)) {
-    return null;
-  }
+const parseType = stepOf(typeSchema, async (page, { into, text }) => {
+  await page.locator(into).click();
+  await page.locator(into).pressSequentially(text);
+});
 
-  const { into, text } = value;
+const parseSelect = stepOf(selectSchema, (page, { from, option }) => page.locator(from).selectOption(option));
 
-  if (!isText(into) || typeof text !== 'string') {
-    return null;
-  }
-
-  return async (page) => {
-    await page.locator(into).click();
-    await page.locator(into).pressSequentially(text);
-  };
-};
-
-const parseSelect: StepParser = function parseSelect(value) {
-  if (!isRecord(value)) {
-    return null;
-  }
-
-  const { from, option } = value;
-
-  if (!isText(from) || option === undefined) {
-    return null;
-  }
-
-  return async (page) => {
-    await page.locator(from).selectOption(String(option));
-  };
-};
-
-const parseResize: StepParser = function parseResize(size) {
-  if (!isViewport(size)) {
-    return null;
-  }
-
-  const [width, height] = size;
-
-  return (page) => page.setViewportSize({
-    width,
-    height,
-  });
-};
+const parseResize = stepOf(viewportSchema, (page, [width, height]) => page.setViewportSize({
+  width,
+  height,
+}));
 
 const waitForElement = onElement((element) => element.waitFor());
 
+const waitForTime = stepOf(z.number(), (page, delayMs) => page.waitForTimeout(delayMs));
+
 const parseWait: StepParser = function parseWait(value) {
-  if (typeof value === 'number') {
-    return (page) => page.waitForTimeout(value);
-  }
-
-  return waitForElement(value);
+  return waitForTime(value) ?? waitForElement(value);
 };
 
-const parseExpect: StepParser = function parseExpect(value) {
-  if (!isExpectation(value)) {
-    return null;
-  }
-
-  return (page) => expectSoon(page, value, STEP_TIMEOUT_MS);
-};
+const parseExpect = stepOf(expectationSchema, (page, expected) => expectSoon(page, expected, STEP_TIMEOUT_MS));
 
 const STEP_PARSERS = new Map<string, StepParser>([
   ['click', onElement((element) => element.click())],

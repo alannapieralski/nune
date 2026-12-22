@@ -4,6 +4,7 @@ import { allowsAnyCertificate } from '../../../canon/core/project/config.js';
 import type { Project } from '../../../canon/core/project/config_types.js';
 import type { WebSite } from '../web_site.js';
 import { closeQuietly } from './close.js';
+import { guardRequests } from './request_guard.js';
 
 type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
 type LoginRequest = {
@@ -31,6 +32,7 @@ async function logIn(browser: Browser, { project, user, site }: LoginRequest): P
   });
 
   try {
+    await guardRequests(context);
     await openLoginLink(context, link, user);
 
     const session = await context.storageState();

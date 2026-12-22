@@ -13,9 +13,11 @@ const ANALYTICS_HOSTS = [
   'segment.io',
 ];
 
-const SECRET_FILES = ['.env', 'settings.local.php'];
+const SECRET_FILES = ['.env', 'settings.local.php', '.npmrc'];
+const COMPOSER_CREDENTIALS = 'auth.json';
 const ENVIRONMENT_FILE_PREFIX = '.env.';
-const DATABASE_DUMP = /\.(sql|sql\.gz|dump)$/i;
+const DATABASE_DUMP = /\.(sql(\.(gz|bz2|zip|xz))?|dump)$/i;
+const KEY_FILE = /\.(pem|key)$/i;
 const IPV6_BRACKETS = /^\[|\]$/g;
 const PATH_SEPARATOR = /[\\/]/;
 const HTTP_URL = /^https?:\/\//i;
@@ -60,7 +62,9 @@ function isSecretPath(path: string): boolean {
   const fileName = path.split(PATH_SEPARATOR).pop() ?? path;
   const isSecretFile = SECRET_FILES.includes(fileName) || fileName.startsWith(ENVIRONMENT_FILE_PREFIX);
 
-  return isSecretFile || DATABASE_DUMP.test(fileName);
+  const isComposerCredentials = path === COMPOSER_CREDENTIALS;
+
+  return isSecretFile || isComposerCredentials || KEY_FILE.test(fileName) || DATABASE_DUMP.test(fileName);
 }
 
 export {

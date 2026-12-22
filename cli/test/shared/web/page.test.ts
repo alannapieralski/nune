@@ -164,6 +164,16 @@ describe('nune page', () => {
     expect(result.failedRequests[0]).toMatch(/^net::ERR_BLOCKED_BY_CLIENT\S* POST https:\/\/api\.example\.com\/orders$/);
   });
 
+  it('lets a page open sockets to the local site only, and registers no service worker', async () => {
+    const { result } = await checkPage('/sockets');
+
+    expect(result.pageErrors).toEqual([]);
+
+    expect(site.socketHosts).toContain('127.0.0.1');
+    expect(site.socketHosts).not.toContain('0.0.0.0');
+    expect(site.requestedPaths).not.toContain('/worker.js');
+  });
+
   it('exits 3 when the site is down', async () => {
     const url = await unusedUrl();
     const { exitCode, report } = await projectFor().nune('page', url);

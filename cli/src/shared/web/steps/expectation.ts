@@ -1,26 +1,9 @@
 import type { Page } from 'playwright-core';
-import { isRecord } from '../../../canon/core/data/record.js';
 import { firstLineOf } from '../../../canon/core/text/text.js';
-import { ELEMENT_CHECKS, type Expectation } from './element_checks.js';
+import { ELEMENT_CHECKS } from './element_checks.js';
+import type { Expectation } from './step_schemas.js';
 
 const POLL_INTERVAL_MS = 100;
-const ELEMENT_EXPECTATIONS = ['visible', 'focused', 'reachable', 'text', 'value', 'count', 'attr', 'css'];
-const EXPECTATIONS = ['selector', 'url', ...ELEMENT_EXPECTATIONS];
-
-function isExpectation(value: unknown): value is Expectation {
-  if (!isRecord(value)) {
-    return false;
-  }
-
-  const names = [value.selector, value.url];
-  const isNamed = names.some((name) => typeof name === 'string' && name !== '');
-
-  const keys = Object.keys(value);
-  const hasOnlySelector = keys.length === 1 && Boolean(value.selector);
-  const hasOnlyKnownKeys = keys.every((key) => EXPECTATIONS.includes(key));
-
-  return isNamed && !hasOnlySelector && hasOnlyKnownKeys;
-}
 
 function needsElement({ visible, focused, reachable, text, value, attr, css }: Expectation): boolean {
   function isAsserted(expected: unknown): boolean {
@@ -93,7 +76,5 @@ async function expectSoon(page: Page, expected: Expectation, timeoutMs: number):
 }
 
 export {
-  ELEMENT_EXPECTATIONS,
   expectSoon,
-  isExpectation,
 };

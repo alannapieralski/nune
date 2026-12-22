@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseErrors } from '../../../src/canon/checks/errors/parse_errors.js';
-import { lastLines, stripAnsi } from '../../../src/canon/core/text/text.js';
+import { lastLines } from '../../../src/canon/core/text/text.js';
 
 describe('parseErrors', () => {
   it.each([
@@ -70,6 +70,12 @@ describe('parseErrors', () => {
     ]);
   });
 
+  it('does not take prose ending in .vue for a file name', () => {
+    const output = ['src/a.js', 'see the file App.vue', '  1:1  error  Broken  no-x'].join('\n');
+
+    expect(parseErrors(output)[0]?.file).toBe('src/a.js');
+  });
+
   it('ignores lines that are not errors', () => {
     expect(parseErrors('Compiling...\n42 files\n✖ 3 problems')).toEqual([]);
   });
@@ -85,7 +91,7 @@ describe('parseErrors', () => {
 
 describe('terminal text', () => {
   it('removes colours and links', () => {
-    expect(stripAnsi('\u001b[31mred\u001b[0m \u001b]8;;http://a\u0007link')).toBe('red link');
+    expect(lastLines('\u001b[31mred\u001b[0m \u001b]8;;http://a\u0007link')).toBe('red link');
   });
 
   it('keeps the last lines, without trailing blank ones', () => {

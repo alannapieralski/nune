@@ -30,9 +30,24 @@ function allowOrBlock(route: Route): Promise<void> {
   return route.continue();
 }
 
+function isRefusedSocket(url: URL): boolean {
+  const host = hostOf(url.href);
+
+  return isAnalyticsHost(host) || !isLocalHost(host);
+}
+
+/** Leaves registration pending: a worker would hide its requests from the guard. */
+function stubServiceWorkers(): void {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register = () => new Promise(() => {});
+  }
+}
+
 /** Blocks analytics, and stops a page from leaving the local site or sending data to another host. */
 async function guardRequests(context: BrowserContext): Promise<void> {
+  await context.addInitScript(stubServiceWorkers);
   await context.route(EVERY_REQUEST, allowOrBlock);
+  await context.routeWebSocket(isRefusedSocket, (socket) => socket.close());
 }
 
 export {

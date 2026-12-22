@@ -1,16 +1,12 @@
+import { stripVTControlCharacters } from 'node:util';
 import { messageOf } from '../errors.js';
 import { ERROR_TEXT_LENGTH } from '../limits.js';
 
-const TERMINAL_ESCAPE_SEQUENCE = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007]*\u0007/g;
 const LINES_KEPT = 20;
 const TRAILING_SLASHES = /\/+$/;
 
-function stripAnsi(text: string): string {
-  return text.replace(TERMINAL_ESCAPE_SEQUENCE, '');
-}
-
 function lastLines(text: string, count = LINES_KEPT): string {
-  const cleanText = stripAnsi(text).trimEnd();
+  const cleanText = stripVTControlCharacters(text).trimEnd();
   const lines = cleanText.split('\n');
 
   return lines.slice(-count).join('\n');
@@ -34,5 +30,4 @@ export {
   firstLineOf,
   lastLineOf,
   lastLines,
-  stripAnsi,
 };

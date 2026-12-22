@@ -12,15 +12,7 @@ type StackRules = Pick<Stack, 'type' | 'houseRules'>;
 const GENERATED_FOLDER = /(^|\/)(dist|node_modules|vendor)\//;
 const LEADING_WHITESPACE = /^\s*/;
 
-function parseRule(definition: RuleDefinition): HouseRule {
-  const isComplete = definition?.name && definition.pattern && definition.message;
-
-  if (!isComplete || !Array.isArray(definition.ext)) {
-    throw new ConfigError('Each entry in rules needs name, ext, pattern and message.');
-  }
-
-  const { name, ext, pattern, message } = definition;
-
+function parseRule({ name, ext, pattern, message }: RuleDefinition): HouseRule {
   try {
     return {
       name,

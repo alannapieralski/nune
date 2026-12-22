@@ -1,4 +1,5 @@
 import { addedLines, changedFiles } from '../../core/git/changes.js';
+import { TRAILING_SLASHES } from '../../core/text/text.js';
 import type { HouseRule } from '../../core/stack.js';
 import type { Project } from '../../core/project/config_types.js';
 import { ERROR_LIMIT } from '../errors/parse_errors.js';
@@ -15,11 +16,18 @@ type CheckOptions = {
 
 const HOUSE_RULES = 'house-rules';
 
+/** Whether a file is the excluded path itself, or is inside that folder. */
+function isWithin(file: string, excludedPath: string): boolean {
+  const path = excludedPath.replace(TRAILING_SLASHES, '');
+
+  return file === path || file.startsWith(`${path}/`);
+}
+
 function findChanges({ config, repoRoot }: Project, base?: string): Changes {
   const excludedPaths = config.exclude ?? [];
 
   function isIncluded(file: string): boolean {
-    return !excludedPaths.some((path) => file.startsWith(path));
+    return !excludedPaths.some((path) => isWithin(file, path));
   }
 
   const files = changedFiles(repoRoot, base).filter(isIncluded);

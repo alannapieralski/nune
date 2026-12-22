@@ -1,36 +1,9 @@
-type CheckDefinition = {
-  cmd: string;
-  cwd?: string;
-  timeout?: number;
-  ext?: string[];
-  newLinesOnly?: boolean;
-};
-type RuleDefinition = {
-  name: string;
-  ext: string[];
-  pattern: string;
-  message: string;
-};
-type ProjectConfig = {
-  name: string;
-  roots: string[];
-  type?: string;
-  baseUrl?: string;
-  ignoreHttpsErrors?: boolean;
-  browserPath?: string;
-  checks?: Record<string, CheckDefinition>;
-  widths?: {
-    default?: number[];
-    full?: number[];
-  };
-  pages?: Record<string, string>;
-  components?: Record<string, string[]>;
-  mask?: string[];
-  tolerance?: number;
-  ignoreErrors?: string[];
-  rules?: RuleDefinition[];
-  exclude?: string[];
-};
+import type { z } from 'zod';
+import type { checkSchema, projectConfigSchema, ruleSchema } from './config_schema.js';
+
+type CheckDefinition = z.infer<typeof checkSchema>;
+type RuleDefinition = z.infer<typeof ruleSchema>;
+type ProjectConfig = z.infer<typeof projectConfigSchema>;
 type Project = {
   config: ProjectConfig;
   repoRoot: string;

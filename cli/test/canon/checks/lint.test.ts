@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { lintText, rulesFor } from '../../../src/canon/checks/house_rules/lint.js';
+import { ruleSchema } from '../../../src/canon/core/project/config_schema.js';
 import type { ProjectConfig } from '../../../src/canon/core/project/config_types.js';
 import { TWIG_HOUSE_RULES } from '../../../src/stacks/drupal/house_rules/twig_rules.js';
-import { ConfigError } from '../../../src/canon/core/errors.js';
 
 function project(config: Partial<ProjectConfig>): ProjectConfig {
   return {
@@ -49,14 +49,12 @@ describe('project rules', () => {
   });
 
   it('need every part filled in', () => {
-    const config = project({
-      rules: [{
-        ...noComments,
-        message: '',
-      }],
-    });
+    const incomplete = {
+      ...noComments,
+      message: '',
+    };
 
-    expect(() => rulesFor(config, DRUPAL_RULES)).toThrow(new ConfigError('Each entry in rules needs name, ext, pattern and message.'));
+    expect(ruleSchema.safeParse(incomplete).success).toBe(false);
   });
 
   it('need a valid pattern', () => {

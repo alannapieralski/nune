@@ -1,7 +1,10 @@
 import { relative, resolve } from 'node:path';
 import type { Project } from '../../core/project/config_types.js';
-import { ERROR_LIMIT, type CheckError } from '../errors/parse_errors.js';
+import { ERROR_LIMIT, NO_LINE, type CheckError } from '../errors/parse_errors.js';
 import type { Changes } from './check_result.js';
+
+/** eslint's warning for a file it was given but is set to skip. */
+const IGNORED_FILE_NOTICE = /^File ignored\b/;
 
 type CheckLocation = {
   cwd: string;
@@ -33,7 +36,17 @@ function judgeNewLines(errors: CheckError[], location: CheckLocation, { files, a
     };
   });
 
-  const newErrors = locatedErrors.filter((error) => !files.includes(error.file) || added.has(error.file, error.line));
+  function isNew({ file, line, message }: CheckError): boolean {
+    if (IGNORED_FILE_NOTICE.test(message)) {
+      return false;
+    }
+
+    const hasNoLine = line === NO_LINE;
+
+    return hasNoLine || !files.includes(file) || added.has(file, line);
+  }
+
+  const newErrors = locatedErrors.filter(isNew);
   const oldErrorCount = errors.length - newErrors.length;
 
   return {

@@ -1,18 +1,7 @@
 import type { Locator } from 'playwright-core';
 import { findObstruction } from './obstruction.js';
+import type { Expectation } from './step_schemas.js';
 
-type Expectation = {
-  selector?: string;
-  url?: string;
-  visible?: boolean;
-  focused?: boolean;
-  reachable?: boolean;
-  text?: string;
-  value?: string;
-  count?: number;
-  attr?: Record<string, string | null>;
-  css?: Record<string, string>;
-};
 type ElementCheck = (element: Locator, expected: Expectation) => Promise<string | null>;
 
 const TEXT_LENGTH = 80;
@@ -114,7 +103,7 @@ const checkCss: ElementCheck = async function checkCss(element, { css }) {
   const actual = await element.evaluate(readStyles, properties);
 
   for (const [index, property] of properties.entries()) {
-    const expected = String(css[property]);
+    const expected = css[property];
 
     if (actual[index] !== expected) {
       return `${property} is "${actual[index]}", expected "${expected}"`;
@@ -140,5 +129,4 @@ const ELEMENT_CHECKS = [checkVisible, checkFocused, checkReachable, checkText, c
 
 export {
   ELEMENT_CHECKS,
-  type Expectation,
 };

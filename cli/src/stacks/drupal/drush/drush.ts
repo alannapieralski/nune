@@ -16,11 +16,18 @@ type DrushAnswer = {
 };
 
 const TIMEOUT_MS = 600_000;
+const SHORTEST_ABBREVIATION = 2;
 const DRUSH_PATH = 'vendor/bin/drush';
 const WHITESPACE = /\s+/;
 const SITE_ALIAS = /^@[\w.-]+$/;
 
 const REFUSED_COMMANDS = new Set([
+  'sql:cli',
+  'sql-cli',
+  'sqlc',
+  'sql:query',
+  'sql-query',
+  'sqlq',
   'sql:create',
   'sql-create',
   'sql:drop',
@@ -38,15 +45,34 @@ const REFUSED_COMMANDS = new Set([
   'sin',
 ]);
 
+/** Whether drush would expand the argument to the command, as in `sql:q` for `sql:query`. */
+function abbreviates(argument: string, command: string): boolean {
+  const typedParts = argument.toLowerCase().split(':');
+  const commandParts = command.split(':');
+  const isTooShort = argument.length < SHORTEST_ABBREVIATION;
+
+  if (isTooShort || typedParts.length !== commandParts.length) {
+    return false;
+  }
+
+  return commandParts.every((part, index) => part.startsWith(typedParts[index] ?? ''));
+}
+
+function isRefused(argument: string): boolean {
+  const isRefusedCommand = [...REFUSED_COMMANDS].some((command) => abbreviates(argument, command));
+
+  return isRefusedCommand || SITE_ALIAS.test(argument);
+}
+
 function assertSafeDrush(args: string[]): void {
-  const refused = args.find((argument) => REFUSED_COMMANDS.has(argument) || SITE_ALIAS.test(argument));
+  const refused = args.find(isRefused);
 
   if (!refused) {
     return;
   }
 
   throw new GuardrailError(
-    `Refused: drush ${refused}. nune does not drop, dump, sync or reinstall databases, and never targets site aliases.`,
+    `Refused: drush ${refused}. nune does not run raw SQL, drop, dump, sync or reinstall databases, and never targets site aliases.`,
   );
 }
 

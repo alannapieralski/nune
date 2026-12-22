@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><title>Sockets</title></head>
+<body>
+<main><h1>Sockets</h1></main>
+<script>
+  new WebSocket(`ws://0.0.0.0:${location.port}/off-site`);
+  new WebSocket(`ws://127.0.0.1:${location.port}/local`);
+  navigator.serviceWorker.register('/worker.js').then((registration) => console.log(registration.scope));
+</script>
+</body>
+</html>

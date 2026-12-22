@@ -1,4 +1,4 @@
-import { stripAnsi } from '../../core/text/text.js';
+import { stripVTControlCharacters } from 'node:util';
 import { ERROR_FORMATS } from './formats.js';
 
 type CheckError = {
@@ -10,7 +10,8 @@ type CheckError = {
 
 const ERROR_LIMIT = 10;
 const MESSAGE_LENGTH = 200;
-const FILE_HEADING = /^(\/|[A-Za-z]:\\|\.\/)?[^\s:]+\.[cm]?[jt]sx?$|\.vue$/;
+const NO_LINE = 0;
+const FILE_HEADING = /^(\/|[A-Za-z]:\\|\.\/)?[^\s:]+\.([cm]?[jt]sx?|vue)$/;
 const CARRIAGE_RETURN = /\r$/;
 
 function isFileHeading(line: string): boolean {
@@ -29,7 +30,7 @@ function parseLine(line: string, headingFile: string): CheckError | null {
 
     return {
       file: groups.file ?? headingFile,
-      line: Number(groups.line ?? 0),
+      line: Number(groups.line ?? NO_LINE),
       rule: groups.rule ?? defaultRule,
       message: message.slice(0, MESSAGE_LENGTH),
     };
@@ -43,7 +44,7 @@ function parseErrors(output: string, limit = ERROR_LIMIT): CheckError[] {
   const errors: CheckError[] = [];
   let headingFile = '';
 
-  for (const rawLine of stripAnsi(output).split('\n')) {
+  for (const rawLine of stripVTControlCharacters(output).split('\n')) {
     if (errors.length >= limit) {
       break;
     }
@@ -63,6 +64,7 @@ function parseErrors(output: string, limit = ERROR_LIMIT): CheckError[] {
 
 export {
   ERROR_LIMIT,
+  NO_LINE,
   parseErrors,
   type CheckError,
 };

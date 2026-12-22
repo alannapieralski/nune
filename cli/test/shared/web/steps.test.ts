@@ -39,6 +39,11 @@ describe('parseSteps', () => {
     ['an expectation without a selector or url', '- expect: { visible: true }'],
     ['a selector with nothing expected of it', '- expect: { selector: a }'],
     ['an expectation that is not a map', '- expect: a'],
+    ['text expected without a selector', '- expect: { url: /a, text: Saved }'],
+    ['a selector with only a url beside it', '- expect: { url: /a, selector: a }'],
+    ['a count that is not a number', '- expect: { selector: a, count: "2" }'],
+    ['a visibility that is not true or false', '- expect: { selector: a, visible: yes please }'],
+    ['a misspelt key in a type step', '- type: { into: a, text: b, txet: c }'],
   ])('refuses %s', (_problem, text) => {
     expect(() => parseSteps(text)).toThrow(/^Step 1 is not valid/);
   });

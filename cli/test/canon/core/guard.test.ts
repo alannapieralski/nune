@@ -33,11 +33,12 @@ describe('isAnalyticsHost', () => {
 describe('isSecretPath', () => {
   it.each([
     '.env', 'a/.env.local', 'sites/default/settings.local.php', 'db/backup.sql', 'x.sql.gz', 'dump.DUMP', 'C:\\site\\.env',
+    'certs/site.pem', 'keys/private.key', 'auth.json', 'web/.npmrc', 'db.sql.bz2', 'db.sql.zip', 'db.sql.xz',
   ])('flags %s', (path) => {
     expect(isSecretPath(path)).toBe(true);
   });
 
-  it.each(['src/environment.ts', 'settings.php', 'docs/sql.md'])('allows %s', (path) => {
+  it.each(['src/environment.ts', 'settings.php', 'docs/sql.md', 'config/sync/key.key.api.yml', 'src/monkey.ts', 'locales/en/auth.json'])('allows %s', (path) => {
     expect(isSecretPath(path)).toBe(false);
   });
 });

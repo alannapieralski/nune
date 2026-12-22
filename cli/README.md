@@ -24,7 +24,7 @@ For Drupal sites (`container` must be set):
 - `nune env` checks the site (a PHP fatal error in the response fails it), installed packages against `composer.lock`, Drupal boot, database updates, config drift and search indexes. `--fix` runs `updatedb`, `config:import`, `cache:rebuild` and `search-api:index`. The import discards config that is not exported.
 - `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. `nune unseed` removes them.
 - `nune config --baseline` exports the active config before you start. `nune config` lists only what the run changed. `nune config --write` merges only those changes into the sync folder and leaves existing drift out.
-- `nune drush <args>` runs drush in the container. It refuses site aliases and commands that drop, dump, sync or reinstall a database.
+- `nune drush <args>` runs drush in the container. It refuses site aliases and commands that run raw SQL or that drop, dump, sync or reinstall a database. It is a guard rail, not a sandbox: `php:eval` and `php:script` can still run anything.
 - Add `--pretty` to any command for short text instead of JSON.
 
 Set `NUNE_HOME` to move the home folder from `~/.nune`.
@@ -111,3 +111,5 @@ npm test            # builds the CLI, then runs it against temporary projects an
 ```
 
 Tests use two seams: the built CLI (arguments in, JSON and exit code out) and pure functions called directly. Drush is a fake script; no Drupal site is needed.
+
+Page checks block analytics, and stop the page sending data or opening sockets to another host. A socket opened inside a web worker is not caught.

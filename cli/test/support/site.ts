@@ -19,12 +19,19 @@ class TestSite {
   url = '';
   isRedesigned = false;
   isBroken = false;
+  requestedPaths: string[] = [];
+  socketHosts: string[] = [];
   private flakyVisits = 0;
   private readonly server = createServer((request, response) => this.respond(request, response));
 
   async start(): Promise<this> {
     await new Promise<void>((ready) => {
       this.server.listen(0, '127.0.0.1', ready);
+    });
+
+    this.server.on('upgrade', (request, socket) => {
+      this.socketHosts.push(request.headers.host?.split(':')[0] ?? '');
+      socket.destroy();
     });
 
     this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
@@ -73,6 +80,8 @@ class TestSite {
     }
 
     const { pathname } = new URL(request.url ?? '/', this.url);
+
+    this.requestedPaths.push(pathname);
 
     function send(status: number, type: string, body: string, headers = {}) {
       response.writeHead(status, {

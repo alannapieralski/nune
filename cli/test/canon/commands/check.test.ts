@@ -7,6 +7,34 @@ const listFiles = {
 };
 
 describe('nune check', () => {
+  it('names what is wrong in the project config', async () => {
+    const project = new TestProject();
+
+    project.writeHome('projects/demo.yml', `name: demo\nroots: ['${project.repo}']\nchecks: { lint: { ext: [js] } }\n`);
+
+    const { exitCode, report } = await project.nune('check');
+
+    expect(exitCode).toBe(2);
+    expect(report.summary).toContain('checks.lint.cmd');
+  });
+
+  it('accepts empty nested settings, and numbers where text is meant', async () => {
+    const project = new TestProject();
+
+    project.writeHome('projects/demo.yml', `name: demo\nroots: ['${project.repo}']\nchecks: { ok: { cmd: 'true', timeout: } }\nwidths: { full: }\nignoreErrors: [404]\n`);
+
+    expect((await project.nune('check')).exitCode).toBe(0);
+  });
+
+  it('accepts settings left empty, and ignores another project that is broken', async () => {
+    const project = new TestProject();
+
+    project.writeHome('projects/demo.yml', `name: demo\nroots: ['${project.repo}']\nchecks: { ok: { cmd: 'true' } }\npages:\nmask:\n`);
+    project.writeHome('projects/other.yml', 'name: other\nroots: [/nowhere]\nchecks: nonsense\n');
+
+    expect((await project.nune('check')).exitCode).toBe(0);
+  });
+
   it('passes when every check passes', async () => {
     const { exitCode, report } = await new TestProject({
       checks: {
@@ -226,6 +254,57 @@ describe('nune check --changed', () => {
     project.write('recipes/a.txt', '');
     project.write('mine.txt', '');
     expect((await project.nune('check', '--changed')).report.results[0].output).toBe('mine.txt');
+  });
+
+  it('excludes a folder or file by its whole name, not by how it starts', async () => {
+    const project = new TestProject({
+      checks: {
+        list: {
+          cmd: 'ls {files}',
+        },
+      },
+      exclude: ['dist', 'notes.txt'],
+    });
+
+    project.write('dist/a.txt', '');
+    project.write('distribution/b.txt', '');
+    project.write('notes.txt', '');
+
+    expect((await project.nune('check', '--changed')).report.results[0].output).toBe('distribution/b.txt');
+  });
+
+  it('fails a test file that breaks, though the error has no line number', async () => {
+    const project = new TestProject({
+      checks: {
+        test: {
+          cmd: "echo ' FAIL  a.test.js > adds up'; exit 1",
+          newLinesOnly: true,
+        },
+      },
+    });
+
+    project.write('a.test.js', 'one\n');
+    project.commit('add the test');
+    project.write('a.test.js', 'one\ntwo\n');
+
+    const { exitCode } = await project.nune('check', '--changed');
+
+    expect(exitCode).toBe(1);
+  });
+
+  it('passes when the only problem is that eslint ignores a changed file', async () => {
+    const project = new TestProject({
+      checks: {
+        lint: {
+          cmd: "printf '/repo/a.test.js\\n  0:0  warning  File ignored because of a matching ignore pattern\\n'; exit 1",
+          newLinesOnly: true,
+        },
+      },
+    });
+
+    project.write('a.test.js', 'one\n');
+
+    expect((await project.nune('check', '--changed')).exitCode).toBe(0);
   });
 
   describe('with old problems in the same file', () => {
