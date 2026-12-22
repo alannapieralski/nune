@@ -32,6 +32,7 @@ A YAML list, read from the current folder or the run folder. Each `expect` waits
 - expect: { selector: "#q", value: dancing, focused: true }
 - expect: { selector: "#cta", reachable: true }
 - expect: { url: /search }
+- expect: { selector: ".note", css: { font-size: "16px", color: "rgb(214, 251, 255)" } }
 ```
 
-Also `hover`, `focus`, `scrollTo` and `select: { from, option }`. `expect` takes `visible`, `reachable`, `focused`, `text`, `value`, `count` and `attr`. Prefer `reachable` to `visible`: it fails when the element is outside the viewport, clipped or covered. Selectors are Playwright selectors.
+Also `hover`, `focus`, `scrollTo` and `select: { from, option }`. `expect` takes `visible`, `reachable`, `focused`, `text`, `value`, `count`, `attr` and `css`. `css` compares computed values, so write colours as `rgb()` and sizes in px, and add a `resize` step per breakpoint. Take the expected values from the design or the criterion, never from the page. Prefer `reachable` to `visible`: it fails when the element is outside the viewport, clipped or covered. Selectors are Playwright selectors.

@@ -1,16 +1,17 @@
 import type { Locator, Page } from 'playwright-core';
 import { parse } from 'yaml';
 import { UsageError } from './args.js';
+import { findCssMismatch } from './expect-css.js';
 
 export interface Expectation {
   selector?: string; url?: string; visible?: boolean; focused?: boolean; reachable?: boolean;
-  text?: string; value?: string; count?: number; attr?: Record<string, string | null>;
+  text?: string; value?: string; count?: number; attr?: Record<string, string | null>; css?: Record<string, string>;
 }
 export interface Step { action: string; describe: string; run: (page: Page) => Promise<void> }
 export interface StepOutcome { passed: number; total: number; failed?: { step: number; action: string; error: string } }
 
 export const STEP_TIMEOUT = 5000;
-const EXPECT_KEYS = ['selector', 'url', 'visible', 'focused', 'reachable', 'text', 'value', 'count', 'attr'];
+const EXPECT_KEYS = ['selector', 'url', 'visible', 'focused', 'reachable', 'text', 'value', 'count', 'attr', 'css'];
 
 /** Finds why a real pointer could not use the element where it is now. Runs in the page. */
 function findObstruction(el: Element): string {
@@ -36,7 +37,7 @@ async function findMismatch(page: Page, e: Expectation): Promise<string> {
   const target = page.locator(e.selector);
   const count = await target.count();
   if (e.count !== undefined && count !== e.count) return `${e.selector} matched ${count}, expected ${e.count}`;
-  const readsElement = [e.visible === true, e.focused, e.reachable, e.text, e.value, e.attr].some((v) => v !== undefined && v !== false);
+  const readsElement = [e.visible === true, e.focused, e.reachable, e.text, e.value, e.attr, e.css].some((v) => v !== undefined && v !== false);
   if (count === 0) return readsElement ? `nothing matches ${e.selector}` : '';
   if (e.visible !== undefined && (await target.isVisible()) !== e.visible) return `${e.selector} is ${e.visible ? 'not visible' : 'visible'}`;
   if (e.focused !== undefined && (await target.evaluate((el) => el === document.activeElement)) !== e.focused) return `${e.selector} ${e.focused ? 'does not have' : 'has'} focus`;
@@ -50,6 +51,10 @@ async function findMismatch(page: Page, e: Expectation): Promise<string> {
     if (!actual.includes(e.text)) return `${e.selector} text is "${actual.slice(0, 80)}", expected "${e.text}"`;
   }
   if (e.value !== undefined && (await target.inputValue()) !== e.value) return `${e.selector} value is "${await target.inputValue()}", expected "${e.value}"`;
+  if (e.css) {
+    const wrong = await findCssMismatch(target, e.css);
+    if (wrong) return `${e.selector} ${wrong}`;
+  }
   for (const [name, expected] of Object.entries(e.attr ?? {})) {
     const actual = await target.getAttribute(name);
     if (actual !== expected) return `${e.selector} ${name} is ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`;

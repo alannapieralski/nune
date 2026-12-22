@@ -48,6 +48,12 @@ describe('init, start, active, stop', () => {
     expect(r.json.results).toEqual({ active: true, ticket: 'ABC-1' });
     expect(r.json.ticket).toBe('ABC-1');
 
+    await nune(['start', 'ABC-2'], repo, home);
+    await nune(['stage', 'context'], repo, home);
+    r = await nune(['stage', 'implement'], repo, home);
+    expect(r.json.results.unmarked).toEqual(['research', 'plan', 'gate-1']);
+    expect(r.json.summary).toContain('Warning: research, plan, gate-1');
+
     expect((await nune(['stop'], repo, home)).code).toBe(0);
     expect((await nune(['active'], repo, home)).code).toBe(1);
   });
@@ -128,6 +134,14 @@ pages:
 `);
   });
   afterAll(() => { fx.server.close(); });
+
+  it('checks computed CSS in a steps file', async () => {
+    const file = join(home, 'css.yml');
+    writeFileSync(file, '- expect: { selector: h1, css: { display: block } }\n- expect: { selector: h1, css: { font-size: 1px } }\n');
+    const r = await nune(['page', 'clean', '--widths', '800', '--steps', file], repo, home);
+    expect(r.json.results[0].steps.passed).toBe(1);
+    expect(r.json.results[0].steps.failed.error).toContain('expected "1px"');
+  }, 120_000);
 
   it('passes the clean page with screenshots', async () => {
     const r = await nune(['page', 'clean', '--widths', '375,800', '--ac', 'AC1'], repo, home);

@@ -10,7 +10,7 @@ import { GuardrailError } from './guard.js';
 import { runInit } from './init.js';
 import { capEnvelope, pretty, type Envelope } from './output.js';
 import { resolveTarget, runPage, UnreachableError } from './page.js';
-import { addStamp, readState, runDirFor, stageReport, startRun, stopRun } from './state.js';
+import { addStamp, readState, runDirFor, stageReport, startRun, stopRun, unmarkedStages } from './state.js';
 import { parseSteps } from './steps.js';
 
 const COMMANDS = ['start', 'stop', 'active', 'stage', 'times', 'check', 'page', 'env', 'seed', 'unseed', 'config', 'drush'];
@@ -99,8 +99,10 @@ async function main(argv: string[]): Promise<{ text: string; exit: number }> {
         const stage = positional[1];
         if (!st) throw new UsageError('No active run. Run `nune start <KEY>` first.');
         if (!stage || !/^[a-z0-9-]+$/.test(stage) || stage === 'stopped') throw new UsageError('Usage: nune stage <name> (lower case letters, digits and -)');
+        const unmarked = stage === 'implement' ? unmarkedStages(st.runDir, ['context', 'research', 'plan', 'gate-1']) : [];
         addStamp(st.runDir, stage);
-        return make(0, 'stage', `Stage ${stage} started.`, { stage }, 'Carry on with the stage.');
+        const warning = unmarked.length ? ` Warning: ${unmarked.join(', ')} never marked, so their time is counted under another stage.` : '';
+        return make(0, 'stage', `Stage ${stage} started.${warning}`, { stage, unmarked }, 'Carry on with the stage.');
       }
       case 'times': {
         const key = positional[1] ?? st?.ticket;

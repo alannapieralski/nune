@@ -38,11 +38,11 @@ Mark each phase with `nune stage <name>`, using the name in brackets. Before you
 
 1. **Context** [context]. Run `nune start <KEY>`, and on a Drupal site `nune env`. Report anything not ready and ask before `nune env --fix`: it discards unexported config. Read the Jira description and criteria once, yourself, asking for only those fields. Write `context.md` in the run folder: the key, criteria word for word, the user's context, links and the site's page names. If `~/.nune/projects/<project>.md` exists (`<project>` is the `name` in the matching `.yml`), copy it into `context.md` under `Project notes` and follow it. It is optional and free text. Every agent reads this file instead of fetching the ticket again. Done when the file exists.
 2. **Research and size** [research]. Pick who researches from `--effort`, or without it from how big the ticket looks:
-   - XS and S: research in this thread. Start no researcher agent. Read the code (components, templates, where they are used, what the branch already has), the back end when the ticket may touch PHP, config, fields, migrations or an API, for S the ticket's comments and linked sources, and the design when a Figma link exists.
+   - XS and S: research in this thread. Start no researcher agent. Read the code (components, templates, where they are used, what the branch already has), the back end when the ticket may touch PHP, config, fields, migrations or an API, for S the ticket's comments and linked sources, and the design when a Figma link exists (read `references/design.md` first).
    - M and L: start the researchers in parallel in ONE message, one brief each, each naming `context.md`:
      - Code (`nune:researcher`): components, templates, where they are used, and what the branch already has.
      - Ticket (`nune:researcher`): comments, linked issues, Confluence and Slack only. It flags where comments and criteria disagree.
-     - Design (`nune:researcher`): only when a Figma link exists.
+     - Design (`nune:researcher`): only when a Figma link exists. Give it the path of `references/design.md`.
      - Back end (`nune:backend-researcher`): only when the ticket may touch PHP, config, fields, migrations or an API.
 
    Then rate effort and merge danger yourself, using `../estimate/references/levels.md`. Rate the work that is left, not what the branch already has. Do not start the estimator. If research here shows the ticket is M or L, start the agents for what you have not read. Add the findings (facts and pointers, not your reasoning) to `context.md`. Done when both ratings have a reason.
@@ -64,7 +64,9 @@ Exit: every AC has evidence, both reviews PASS or every confirmed issue is fixed
 6. **Implement** [implement]. You are the one writer. For back-end work read `references/backend.md` first. Run single tests as you go. Nothing is committed. Done when `nune check --changed` passes, and `nune config` too if config changed. Fix lint now: reviewers are for judgement, not for what a tool can find.
 7. **Runtime check** [runtime-check]. Use the `nune:verify-site` skill, at the depth merge danger sets, before any review. Anything a user clicks, types or opens gets a steps file. Save the results to `evidence.md` in the run folder. Done when every criterion has a result.
 8. **Review** [review]. Start `nune:code-reviewer` and `nune:standards-reviewer` in parallel in ONE message. See Reviews. Done when both PASS, or the round limit.
-9. **Evidence** [evidence]. **Gate 2.** List every criterion with its result and evidence, findings fixed and rejected, and anything unverified, external facts included. Re-rate merge danger against the diff; the higher rating wins. Say what the user should check and QA, with fixture links. When they have answered, run `nune stop`: it removes the fixtures and returns the time per stage. Suggest `/nune:pr` when they are ready.
+9. **Evidence** [evidence]. **Gate 2.** List every criterion with its result and evidence, findings fixed and rejected, and anything unverified, external facts included. Re-rate merge danger against the diff; the higher rating wins. Say what the user should check and QA, with fixture links. Offer a demo page (`references/demo.md`). When they have answered, run `nune stop`: it removes the fixtures and returns the time per stage. Suggest `/nune:pr` when they are ready.
+
+10. **Retro** (testing). Follow `references/retro.md`. Done when its file exists, or the retro folder does not.
 
 Run `nune stop` whenever the run ends or stops early, for any reason.
 

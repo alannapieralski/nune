@@ -92,7 +92,7 @@ A YAML list, read from the current folder or the run folder. Each `expect` waits
 - expect: { url: /search }
 ```
 
-Also `hover`, `focus`, `scrollTo` and `select: { from, option }`. `expect` takes `visible`, `reachable`, `focused`, `text`, `value`, `count` and `attr`. Prefer `reachable` to `visible`: it fails when the element is outside the viewport, clipped or covered. Selectors are Playwright selectors.
+Also `hover`, `focus`, `scrollTo` and `select: { from, option }`. `expect` takes `visible`, `reachable`, `focused`, `text`, `value`, `count`, `attr` and `css` (computed values, e.g. `css: { font-size: "16px" }`). Prefer `reachable` to `visible`: it fails when the element is outside the viewport, clipped or covered. Selectors are Playwright selectors.
 
 ## Guardrails
 

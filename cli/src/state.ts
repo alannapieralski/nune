@@ -25,6 +25,11 @@ export function addStamp(runDir: string, stage: string): void {
   writeFileSync(logPath(runDir), JSON.stringify({ ...log, stamps: [...log.stamps, { stage, at: new Date().toISOString() }] }, null, 2));
 }
 
+export function unmarkedStages(runDir: string, stages: string[]): string[] {
+  const marked = new Set(readJson<RunLog>(logPath(runDir))?.stamps.map((s) => s.stage));
+  return stages.filter((stage) => !marked.has(stage));
+}
+
 export function startRun(name: string, ticket: string, root: string): RunState {
   const runDir = join(nuneHome(), 'runs', name, ticket) + '/';
   mkdirSync(runDir, { recursive: true });
