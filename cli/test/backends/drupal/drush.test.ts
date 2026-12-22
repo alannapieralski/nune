@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+import { assertSafeDrush } from '../../../src/backends/drupal/drupal.js';
+import { GuardrailError } from '../../../src/core/guard.js';
+
+describe('assertSafeDrush', () => {
+  it.each([
+    [['sql:drop']], [['-y', 'sql-drop']], [['sql:dump']], [['sql:sync', '@a', '@b']], [['site:install']], [['core:rsync']], [['@prod', 'status']],
+  ])('refuses %j', (args) => {
+    expect(() => assertSafeDrush(args)).toThrow(GuardrailError);
+  });
+
+  it.each([[['config:status', '--format=json']], [['user:create', 'editor', '--mail=editor@example.com']]])('allows %j', (args) => {
+    expect(() => assertSafeDrush(args)).not.toThrow();
+  });
+});

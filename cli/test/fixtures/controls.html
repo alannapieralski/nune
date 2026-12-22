@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Controls</title>
+<style>body{margin:0;font:16px sans-serif}.spacer{height:2000px}.late[hidden]{display:none}#zero{width:0;height:0;overflow:hidden}</style></head>
+<body><main><h1>Controls</h1>
+<button type="button" id="action">Action</button>
+<label>Search <input type="search" id="search"></label>
+<label>Colour <select id="colour"><option value="red">Red</option><option value="blue">Blue</option></select></label>
+<p id="log">idle</p>
+<ul><li>One</li><li>Two</li></ul>
+<div id="zero">Nothing</div>
+<p class="late" hidden>Late</p>
+<div class="spacer"></div>
+<a href="/clean" id="footer-link">Footer</a></main>
+<script>
+const log = (text) => { document.querySelector('#log').textContent = text; };
+document.querySelector('#action').addEventListener('mouseenter', () => log('hovered'));
+document.querySelector('#search').addEventListener('keydown', (event) => { if (event.key === 'Escape') log('escaped'); });
+document.querySelector('#colour').addEventListener('change', (event) => log(event.target.value));
+window.addEventListener('resize', () => log(`resized ${window.innerWidth}x${window.innerHeight}`));
+setTimeout(() => { document.querySelector('.late').hidden = false; }, 500);
+</script></body></html>

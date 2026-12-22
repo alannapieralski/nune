@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Off site</title></head>
+<body><main><h1>Off site</h1></main>
+<script>
+fetch('https://www.google-analytics.com/collect').catch(() => {});
+fetch('https://api.example.com/orders', { method: 'POST', mode: 'no-cors' }).catch(() => {});
+</script></body></html>
