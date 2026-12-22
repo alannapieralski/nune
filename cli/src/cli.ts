@@ -20,22 +20,27 @@ import { capEnvelope, pretty } from './core/output.js';
 import { runsDir } from './core/paths.js';
 import { readRun, runDirFor } from './core/run.js';
 
-type CommandLine = { name: string; args: string[]; flags: Flags; isPretty: boolean };
-type Report = { owner: ReportOwner; outcome: CommandOutcome };
+type CommandLine = { name: string; args: string[]; flags: Flags };
+type Report = { command: string; owner: ReportOwner; outcome: CommandOutcome };
 
+const DRUSH = 'drush';
 const PRETTY_FLAG = '--pretty';
 const ERROR_SUMMARY_LENGTH = 300;
+
+const NO_OWNER: ReportOwner = { project: null, ticket: null, reportDir: runsDir('_unknown') };
 
 const COMMANDS = new Map<string, Command>(Object.entries({
   start, stop, active, stage, times, check, page, env, seed, unseed, config, drush,
 }));
 
+const isPretty = (argv: string[]) => argv[0] !== DRUSH && argv.includes(PRETTY_FLAG);
+
 /** Reads the command line. Everything after drush belongs to drush, flags included. */
 function readCommandLine(argv: string[]): CommandLine {
   const [first, ...rest] = argv;
-  if (first === 'drush') return { name: first, args: rest, flags: {}, isPretty: false };
+  if (first === DRUSH) return { name: first, args: rest, flags: {} };
   const { positional: [name = '', ...args], flags } = parseArgs(argv.filter((argument) => argument !== PRETTY_FLAG));
-  return { name, args, flags, isPretty: argv.includes(PRETTY_FLAG) };
+  return { name, args, flags };
 }
 
 function describeFailure(error: unknown): CommandOutcome {
@@ -60,8 +65,8 @@ function readInput({ args, flags }: CommandLine): CommandInput {
   return { project, run, reportDir: runDirFor(project.config.name, run), args, flags };
 }
 
-async function runCommand(commandLine: CommandLine): Promise<Report> {
-  let owner: ReportOwner = { project: null, ticket: null, reportDir: runsDir('_unknown') };
+async function runCommand(commandLine: CommandLine): Promise<Omit<Report, 'command'>> {
+  let owner = NO_OWNER;
   try {
     if (commandLine.name === 'init' && !commandLine.flags.help) {
       const outcome = init(commandLine.flags);
@@ -79,17 +84,27 @@ async function runCommand(commandLine: CommandLine): Promise<Report> {
   }
 }
 
-const commandLine = readCommandLine(process.argv.slice(2));
-const { owner, outcome } = await runCommand(commandLine);
+async function runCommandLine(argv: string[]): Promise<Report> {
+  try {
+    const commandLine = readCommandLine(argv);
+    return { command: commandLine.name, ...(await runCommand(commandLine)) };
+  } catch (error) {
+    const command = argv.find((argument) => !argument.startsWith('--')) ?? '';
+    return { command, owner: NO_OWNER, outcome: describeFailure(error) };
+  }
+}
+
+const argv = process.argv.slice(2);
+const { command, owner, outcome } = await runCommandLine(argv);
 const { exitCode, summary, results, next } = outcome;
 const envelope = {
   ok: exitCode === EXIT.ok,
-  command: commandLine.name || 'nune',
+  command: command || 'nune',
   project: owner.project,
   ticket: owner.ticket,
   summary,
   results,
   next,
 };
-process.stdout.write(`${commandLine.isPretty ? pretty(envelope) : capEnvelope(envelope, owner.reportDir)}\n`);
+process.stdout.write(`${isPretty(argv) ? pretty(envelope) : capEnvelope(envelope, owner.reportDir)}\n`);
 process.exitCode = exitCode;

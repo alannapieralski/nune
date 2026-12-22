@@ -17,9 +17,9 @@ export type Envelope = {
 const CAP_BYTES = 4096;
 const ERRORS_KEPT = 2;
 const SHORT_SUMMARY_LENGTH = 200;
-const PAGE_PROBLEMS = new Set(['axe', 'failedRequests', 'consoleErrors', 'pageErrors']);
+const PROBLEM_LISTS = new Set(['errors', 'axe', 'failedRequests', 'consoleErrors', 'pageErrors']);
 
-const SLIM = { withoutOutput: 1, withFewErrors: 2, withoutPageProblems: 3 } as const;
+const SLIM = { withoutOutput: 1, withFewErrors: 2, withoutProblems: 3 } as const;
 type SlimLevel = (typeof SLIM)[keyof typeof SLIM];
 
 const isWithinCap = (envelope: Envelope) => Buffer.byteLength(JSON.stringify(envelope)) <= CAP_BYTES;
@@ -31,7 +31,7 @@ function slim(value: unknown, level: SlimLevel): unknown {
   const slimmed: Record<string, unknown> = {};
   for (const [key, child] of Object.entries(value)) {
     if (key === 'output') continue;
-    if (level >= SLIM.withoutPageProblems && PAGE_PROBLEMS.has(key)) continue;
+    if (level >= SLIM.withoutProblems && PROBLEM_LISTS.has(key)) continue;
     const hasFewErrors = level >= SLIM.withFewErrors && key === 'errors' && Array.isArray(child);
     slimmed[key] = hasFewErrors ? child.slice(0, ERRORS_KEPT) : slim(child, level);
   }
@@ -58,7 +58,7 @@ function shrink(envelope: Envelope): Envelope {
     const slimmed = { ...envelope, results: slim(envelope.results, level) };
     if (isWithinCap(slimmed)) return slimmed;
   }
-  const shortened = dropResults({ ...envelope, results: slim(envelope.results, SLIM.withoutPageProblems) });
+  const shortened = dropResults({ ...envelope, results: slim(envelope.results, SLIM.withoutProblems) });
   if (isWithinCap(shortened)) return shortened;
   return { ...shortened, summary: envelope.summary.slice(0, SHORT_SUMMARY_LENGTH), results: null };
 }
@@ -70,11 +70,17 @@ export function capEnvelope(envelope: Envelope, reportDir: string): string {
   return JSON.stringify(shrink({ ...envelope, truncated: true, fullReport }));
 }
 
+function prettyResult({ ok, name, width, stage }: Record<string, unknown>): string {
+  const label = name ?? width ?? stage ?? '?';
+  if (typeof ok !== 'boolean') return `  -    ${label}`;
+  return `  ${ok ? 'ok  ' : 'FAIL'} ${label}`;
+}
+
 export function pretty(envelope: Envelope): string {
   const results: Record<string, unknown>[] = Array.isArray(envelope.results) ? envelope.results : [];
   return [
     `${envelope.ok ? 'OK' : 'FAIL'} ${envelope.command}: ${envelope.summary}`,
-    ...results.map((result) => `  ${result.ok ? 'ok  ' : 'FAIL'} ${result.name ?? result.width ?? '?'}`),
+    ...results.map(prettyResult),
     `next: ${envelope.next}`,
   ].join('\n');
 }

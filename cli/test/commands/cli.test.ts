@@ -18,6 +18,20 @@ describe('nune', () => {
     expect(report.summary).toContain(`Unknown command "${command}"`);
   });
 
+  it.each([[['check', '--only']], [['--only', '--changed', 'check']]])('reports a flag without its value for %j', async (args) => {
+    const { exitCode, report } = await new TestProject({}).nune(...args);
+    expect(exitCode).toBe(2);
+    expect(report).toEqual({
+      ok: false,
+      command: 'check',
+      project: null,
+      ticket: null,
+      summary: '--only needs a value',
+      results: null,
+      next: 'Fix the usage or config, then rerun.',
+    });
+  });
+
   it('points to nune init when no project matches', async () => {
     const { exitCode, report } = await new TestProject().nune('check');
     expect(exitCode).toBe(2);
@@ -77,6 +91,12 @@ describe('nune', () => {
         'next: Fix lint, then rerun `nune check --only lint`.',
         '',
       ].join('\n'));
+    });
+
+    it('also applies when a flag has no value', async () => {
+      const { exitCode, stdout } = await new TestProject({}).nune('check', '--only', '--pretty');
+      expect(exitCode).toBe(2);
+      expect(stdout).toBe('FAIL check: --only needs a value\nnext: Fix the usage or config, then rerun.\n');
     });
 
     it('works anywhere in the command', async () => {

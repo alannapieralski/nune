@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { capEnvelope, type Envelope } from '../../src/core/output.js';
+import { capEnvelope, pretty, type Envelope } from '../../src/core/output.js';
 import { makeTempDir } from '../support/paths.js';
 
 const FOUR_KILOBYTES = 4096;
@@ -53,6 +53,12 @@ describe('capEnvelope', () => {
     expect(results).toEqual([{ width: 375, ok: false }, { width: 1280, ok: false }]);
   });
 
+  it('then drops the errors but keeps every check', () => {
+    const names = ['lint', 'types', 'tests'];
+    const { results } = cap(names.map((name) => failedCheck(name, { output: 0, errors: 2, message: 1500 })));
+    expect(results).toEqual(names.map((name) => ({ name, ok: false })));
+  });
+
   it('then leaves out checks from the end', () => {
     const { results } = cap(Array.from({ length: 300 }, (_, index) => ({ name: `check-${index}`, ok: false })));
     expect(results.length).toBeGreaterThan(50);
@@ -62,5 +68,17 @@ describe('capEnvelope', () => {
 
   it('leaves out a result that is one large value', () => {
     expect(cap({ stdout: 'x'.repeat(5000) }).results).toBeNull();
+  });
+});
+
+describe('pretty', () => {
+  const resultLines = (results: unknown) => pretty(envelope(results)).split('\n').slice(1, -1);
+
+  it('marks each result that passed or failed', () => {
+    expect(resultLines([{ name: 'lint', ok: false }, { width: 375, ok: true }])).toEqual(['  FAIL lint', '  ok   375']);
+  });
+
+  it('lists results that neither pass nor fail without a verdict', () => {
+    expect(resultLines([{ name: 'clean', url: '/clean' }, { stage: 'implement', minutes: 10 }])).toEqual(['  -    clean', '  -    implement']);
   });
 });
