@@ -3,8 +3,10 @@ import { TestProject } from '../support/project.js';
 import { TestSite } from '../support/site.js';
 
 let site: TestSite;
-beforeAll(async () => { site = await new TestSite().start(); });
-afterAll(() => { site.stop(); });
+beforeAll(async () => {
+  site = await new TestSite().start();
+});
+afterAll(() => site.stop());
 
 async function runSteps(page: string, steps: string) {
   const project = new TestProject({ baseUrl: site.url, widths: { default: [800] } });

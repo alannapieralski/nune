@@ -30,7 +30,7 @@ export class DrupalProject extends TestProject {
     this.saveState('responses.json', this.responses);
   }
 
-  failFixtures(failure: { failCreate?: string; failRemove?: string }): void {
+  failFixtures(failure: { failCreate?: string; failRemove?: string; usedBy?: Record<string, string> }): void {
     this.saveState('entities.json', failure);
   }
 

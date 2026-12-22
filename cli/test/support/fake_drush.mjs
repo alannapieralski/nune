@@ -1,4 +1,4 @@
-import { appendFileSync, cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [stateDir, ...args] = process.argv.slice(2);
@@ -9,13 +9,25 @@ const readState = (name, fallback) => {
 };
 const print = (tag, data) => process.stdout.write(`\nNUNE_${tag}:${JSON.stringify(data)}\n`);
 
+function removeUnused(specs, usedBy) {
+  const present = new Set(specs.map(({ name }) => name));
+  for (const { name, uuid } of specs) {
+    if (present.has(usedBy[name])) {
+      print('ERROR', { message: `${name} is in use` });
+      continue;
+    }
+    present.delete(name);
+    print('REMOVED', { uuid });
+  }
+}
+
 function runEntityScript() {
   const script = readFileSync(0, 'utf8');
   const specs = JSON.parse(Buffer.from(/base64_decode\('([^']*)'\)/.exec(script)[1], 'base64').toString());
-  const { failCreate, failRemove } = readState('entities.json', {});
+  const { failCreate, failRemove, usedBy = {} } = readState('entities.json', {});
   const isRemoval = script.includes('NUNE_REMOVED');
   if (isRemoval && failRemove) return print('ERROR', { message: failRemove });
-  if (isRemoval) return specs.forEach(({ uuid }) => print('REMOVED', { uuid }));
+  if (isRemoval) return removeUnused(specs, usedBy);
   for (const { name, type } of specs) {
     print('CREATED', { name, type, id: '1', uuid: `uuid-${name}`, url: null });
     if (type === 'node') print('URL', { name, url: `/${name}` });

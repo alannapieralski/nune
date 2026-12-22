@@ -1,4 +1,6 @@
-const ANALYTICS = [
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1'];
+const LOCAL_SUFFIXES = ['.localhost', '.ddev.site', '.test'];
+const ANALYTICS_HOSTS = [
   'google-analytics.com',
   'googletagmanager.com',
   'doubleclick.net',
@@ -9,6 +11,8 @@ const ANALYTICS = [
   'segment.com',
   'segment.io',
 ];
+const SECRET_FILES = ['.env', 'settings.local.php'];
+const DATABASE_DUMP = /\.(sql|sql\.gz|dump)$/i;
 
 export function hostOf(url: string): string | null {
   try {
@@ -20,35 +24,17 @@ export function hostOf(url: string): string | null {
 
 export function isLocalHost(host: string | null): boolean {
   if (!host) return false;
-  const h = host.toLowerCase();
-  return (
-    h === 'localhost' ||
-    h === '127.0.0.1' ||
-    h === '::1' ||
-    h.endsWith('.localhost') ||
-    h.endsWith('.ddev.site') ||
-    h.endsWith('.test')
-  );
+  return LOCAL_HOSTS.includes(host) || LOCAL_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }
 
-export function isLocalUrl(url: string): boolean {
-  return isLocalHost(hostOf(url));
-}
+export const isLocalUrl = (url: string) => isLocalHost(hostOf(url));
 
 export function isAnalyticsHost(host: string | null): boolean {
   if (!host) return false;
-  return ANALYTICS.some((a) => host === a || host.endsWith('.' + a));
+  return ANALYTICS_HOSTS.some((analyticsHost) => host === analyticsHost || host.endsWith(`.${analyticsHost}`));
 }
 
-/** Files nune must never read. */
-export function isSecretPath(p: string): boolean {
-  const base = p.split(/[\\/]/).pop() ?? p;
-  return (
-    base === '.env' ||
-    base.startsWith('.env.') ||
-    base === 'settings.local.php' ||
-    /\.(sql|sql\.gz|dump)$/i.test(base)
-  );
+export function isSecretPath(path: string): boolean {
+  const fileName = path.split(/[\\/]/).pop() ?? path;
+  return SECRET_FILES.includes(fileName) || fileName.startsWith('.env.') || DATABASE_DUMP.test(fileName);
 }
-
-export class GuardrailError extends Error {}

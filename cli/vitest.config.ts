@@ -6,8 +6,8 @@ export default defineConfig({
     globalSetup: ['test/support/build_cli.ts'],
     testTimeout: 60_000,
     hookTimeout: 60_000,
-    maxWorkers: 4,
+    maxWorkers: 6,
     minWorkers: 1,
-    maxConcurrency: 6,
+    maxConcurrency: 8,
   },
 });

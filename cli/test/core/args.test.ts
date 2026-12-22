@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseArgs, UsageError } from '../../src/core/args.js';
+import { parseArgs } from '../../src/core/args.js';
+import { UsageError } from '../../src/core/errors.js';
 
 describe('parseArgs', () => {
   it('separates positional arguments from flags', () => {

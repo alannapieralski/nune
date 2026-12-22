@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DrupalProject } from '../support/drupal_project.js';
-import { TestProject } from '../support/project.js';
+import type { TestProject } from '../support/project.js';
 
 async function startedProject() {
   const project = new DrupalProject();
@@ -76,6 +76,14 @@ describe('nune seed and unseed', () => {
     expect((await project.nune('seed')).report.summary).toBe('Fixtures failed: broken. 1 created items could not be removed.');
     expect((await project.nune('seed')).report.summary).toBe('Could not remove the previous fixtures: locked');
     expect(await project.nune('unseed')).toMatchObject({ exitCode: 1, report: { summary: 'Removed 0 fixtures, 1 left: locked.', results: [{ name: 'clean' }] } });
+  });
+
+  it('removes a fixture that a later one uses', async () => {
+    const project = await startedProject();
+    project.writeRun('ABC-1', 'fixtures.yml', 'editor: { type: user, fields: {} }\nclean: { type: node, bundle: page, fields: {} }\n');
+    await project.nune('seed');
+    project.failFixtures({ usedBy: { editor: 'clean' } });
+    expect((await project.nune('unseed')).report.summary).toBe('Removed 2 fixtures.');
   });
 
   it('reports a drush crash', async () => {

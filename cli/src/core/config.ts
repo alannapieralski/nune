@@ -2,18 +2,21 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
+import { ConfigError, messageOf } from './errors.js';
 import { gitTopLevel, mainRepoRoot } from './git.js';
+import { projectsDir } from './paths.js';
+import { isRecord } from './record.js';
 
-export interface CheckDef { cmd: string; cwd?: string; timeout?: number; ext?: string[]; newLinesOnly?: boolean }
-export interface RuleDef { name: string; ext: string[]; pattern: string; message: string }
-export interface ProjectConfig {
+export type CheckDefinition = { cmd: string; cwd?: string; timeout?: number; ext?: string[]; newLinesOnly?: boolean };
+export type RuleDefinition = { name: string; ext: string[]; pattern: string; message: string };
+export type ProjectConfig = {
   name: string;
   roots: string[];
   type?: string;
   baseUrl?: string;
   ignoreHttpsErrors?: boolean;
   browserPath?: string;
-  checks?: Record<string, CheckDef>;
+  checks?: Record<string, CheckDefinition>;
   widths?: { default?: number[]; full?: number[] };
   pages?: Record<string, string>;
   components?: Record<string, string[]>;
@@ -22,63 +25,71 @@ export interface ProjectConfig {
   ignoreErrors?: string[];
   container?: string;
   configSync?: string;
-  rules?: RuleDef[];
+  rules?: RuleDefinition[];
   exclude?: string[];
-}
-
-export class ConfigError extends Error {}
-
-export const nuneHome = () => process.env.NUNE_HOME || join(homedir(), '.nune');
-
-export function expandTilde(p: string): string {
-  if (p === '~') return homedir();
-  if (p.startsWith('~/')) return join(homedir(), p.slice(2));
-  return p;
-}
-
-const real = (p: string) => {
-  try { return realpathSync(p); } catch { return resolve(p); }
 };
 
-export function loadProjects(): ProjectConfig[] {
-  const dir = join(nuneHome(), 'projects');
-  if (!existsSync(dir)) return [];
-  const out: ProjectConfig[] = [];
-  for (const f of readdirSync(dir).sort()) {
-    if (!/\.ya?ml$/.test(f)) continue;
-    let doc: unknown;
-    try { doc = parse(readFileSync(join(dir, f), 'utf8')); } catch (e) {
-      throw new ConfigError(`Invalid YAML in ${join(dir, f)}: ${(e as Error).message}`);
-    }
-    if (!doc || typeof doc !== 'object') continue;
-    const c = doc as ProjectConfig;
-    if (!c.name) c.name = f.replace(/\.ya?ml$/, '');
-    c.roots = Array.isArray(c.roots) ? c.roots.map(String) : [];
-    out.push(c);
-  }
-  return out;
+/** A project config and the checkout to run things in, which may be a worktree. */
+export type Project = { config: ProjectConfig; repoRoot: string };
+
+const YAML_EXTENSION = /\.ya?ml$/;
+
+function expandTilde(path: string): string {
+  if (path === '~') return homedir();
+  if (path.startsWith('~/')) return join(homedir(), path.slice(2));
+  return path;
 }
 
-export interface Matched { config: ProjectConfig; repoRoot: string }
+function canonicalPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+}
+
+function parseYamlFile(path: string): unknown {
+  try {
+    return parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    throw new ConfigError(`Invalid YAML in ${path}: ${messageOf(error)}`);
+  }
+}
+
+function readProjectConfig(fileName: string): ProjectConfig | null {
+  const document = parseYamlFile(join(projectsDir(), fileName));
+  if (!isRecord(document)) return null;
+  const config = document as ProjectConfig;
+  return {
+    ...config,
+    name: config.name || fileName.replace(YAML_EXTENSION, ''),
+    roots: Array.isArray(config.roots) ? config.roots.map(String) : [],
+  };
+}
+
+function loadProjectConfigs(): ProjectConfig[] {
+  if (!existsSync(projectsDir())) return [];
+  return readdirSync(projectsDir())
+    .filter((fileName) => YAML_EXTENSION.test(fileName))
+    .sort()
+    .map(readProjectConfig)
+    .filter((config) => config !== null);
+}
 
 export function matchProject(configs: ProjectConfig[], mainRoot: string | null): ProjectConfig | null {
   if (!mainRoot) return null;
-  const r = real(mainRoot);
-  for (const c of configs) {
-    if (c.roots.some((root) => real(expandTilde(root)) === r)) return c;
-  }
-  return null;
+  const repository = canonicalPath(mainRoot);
+  const isRepository = (root: string) => canonicalPath(expandTilde(root)) === repository;
+  return configs.find((config) => config.roots.some(isRepository)) ?? null;
 }
 
-/** Resolve the project for a directory. The repo root used for running things is the git top level of cwd. */
-export function resolveProject(cwd: string): Matched {
-  const main = mainRepoRoot(cwd);
-  const configs = loadProjects();
-  const config = matchProject(configs, main);
-  if (!config) {
+export function resolveProject(cwd: string): Project {
+  const mainRoot = mainRepoRoot(cwd);
+  const config = matchProject(loadProjectConfigs(), mainRoot);
+  if (!config || !mainRoot) {
     throw new ConfigError(
-      `No project config matches ${main ?? cwd}. Run \`nune init\` in the repository, then edit ${join(nuneHome(), 'projects')}/<name>.yml.`,
+      `No project config matches ${mainRoot ?? cwd}. Run \`nune init\` in the repository, then edit ${projectsDir()}/<name>.yml.`,
     );
   }
-  return { config, repoRoot: gitTopLevel(cwd) ?? (main as string) };
+  return { config, repoRoot: gitTopLevel(cwd) ?? mainRoot };
 }

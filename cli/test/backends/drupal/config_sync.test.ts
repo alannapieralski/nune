@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareConfig } from '../../../src/backends/drupal/configsync.js';
+import { compareConfig } from '../../../src/backends/drupal/config_sync.js';
 import { makeTempDir } from '../../support/paths.js';
 
 type Versions = { before?: string; after?: string; sync?: string };

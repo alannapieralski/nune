@@ -26,7 +26,7 @@ describe('nune check', () => {
   });
 
   it('keeps the end of very long output', async () => {
-    const cmd = `node -e 'process.stdout.write("x\\n".repeat(300000) + "the end")'`;
+    const cmd = 'node -e \'process.stdout.write("x\\n".repeat(300000) + "the end")\'';
     expect((await new TestProject({ checks: { noisy: { cmd } } }).nune('check')).report.results[0].output).toMatch(/x\nthe end$/);
   });
 

@@ -48,8 +48,9 @@ describe('capEnvelope', () => {
 
   it('then drops the problem lists of a page but keeps every width', () => {
     const long = ['x'.repeat(5000)];
-    const failedWidth = (width: number) => ({ width, ok: false, consoleErrors: long, pageErrors: long, failedRequests: long, axe: long });
-    expect(cap([failedWidth(375), failedWidth(1280)]).results).toEqual([{ width: 375, ok: false }, { width: 1280, ok: false }]);
+    const problems = { consoleErrors: long, pageErrors: long, failedRequests: long, axe: long };
+    const { results } = cap([{ width: 375, ok: false, ...problems }, { width: 1280, ok: false, ...problems }]);
+    expect(results).toEqual([{ width: 375, ok: false }, { width: 1280, ok: false }]);
   });
 
   it('then leaves out checks from the end', () => {

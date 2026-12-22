@@ -18,13 +18,17 @@ function runCli(args: string[], cwd: string, env: Record<string, string>): Promi
     });
     let stdout = '';
     let stderr = '';
-    child.stdout.on('data', (chunk) => { stdout += chunk; });
-    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk;
+    });
     child.on('close', (exitCode) => done({ exitCode, stdout, stderr, report: parseReport(stdout) }));
   });
 }
 
-function parseReport(stdout: string): unknown {
+function parseReport(stdout: string): NuneRun['report'] {
   try {
     return JSON.parse(stdout);
   } catch {

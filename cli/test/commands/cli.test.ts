@@ -60,7 +60,7 @@ describe('nune', () => {
   });
 
   it('keeps the JSON within 4 KB and saves the rest', async () => {
-    const project = new TestProject({ checks: { noisy: { cmd: `node -e 'console.log("x".repeat(9000))'` } } });
+    const project = new TestProject({ checks: { noisy: { cmd: 'node -e \'console.log("x".repeat(9000))\'' } } });
     const { report, stdout } = await project.nune('check');
     expect(Buffer.byteLength(stdout)).toBeLessThanOrEqual(4097);
     expect(report.fullReport).toContain('/runs/demo/_adhoc/report-check-');

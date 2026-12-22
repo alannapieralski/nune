@@ -6,10 +6,13 @@ import { TestProject } from '../support/project.js';
 import { TestSite, unusedUrl } from '../support/site.js';
 
 let site: TestSite;
-beforeAll(async () => { site = await new TestSite().start(); });
-afterAll(() => { site.stop(); });
+beforeAll(async () => {
+  site = await new TestSite().start();
+});
+afterAll(() => site.stop());
 
-const projectFor = (config: Partial<ProjectConfig> = {}) => new TestProject({ baseUrl: site.url, pages: { home: '/clean' }, widths: { default: [800] }, ...config });
+const projectFor = (config: Partial<ProjectConfig> = {}) =>
+  new TestProject({ baseUrl: site.url, pages: { home: '/clean' }, widths: { default: [800] }, ...config });
 
 const checkPage = async (path: string, config: Partial<ProjectConfig> = {}) => {
   const { exitCode, report } = await projectFor(config).nune('page', path);
@@ -23,7 +26,8 @@ describe('nune page', () => {
     expect(report.summary).toBe('[AC1] Checked home at 375, 800px: all passed.');
     expect(report.next).toBe('No action needed.');
     for (const result of report.results) {
-      expect(result).toMatchObject({ ok: true, status: 200, consoleErrors: [], pageErrors: [], failedRequests: [], axe: [], overflowX: false });
+      expect(result).toMatchObject({ ok: true, status: 200, axe: [], overflowX: false });
+      expect(result).toMatchObject({ consoleErrors: [], pageErrors: [], failedRequests: [] });
       expect(result).not.toHaveProperty('flaky');
       expect(existsSync(result.screenshot)).toBe(true);
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stageMinutes } from '../../src/core/state.js';
+import { stageMinutes } from '../../src/core/run_log.js';
 
 describe('stageMinutes', () => {
   it('adds up repeated stages and leaves out the time a run was stopped', () => {

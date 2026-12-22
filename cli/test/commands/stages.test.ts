@@ -61,6 +61,15 @@ describe('nune times', () => {
     expect(report.results.map((time: { stage: string }) => time.stage)).toEqual(['start', 'context']);
   });
 
+  it('counts a run in the average once it is stopped', async () => {
+    const project = new TestProject({});
+    await project.nune('start', 'ABC-1');
+    await project.nune('stop');
+    await project.nune('start', 'ABC-2');
+    const { report } = await project.nune('times');
+    expect(report.results).toMatchObject([{ stage: 'start', runs: 2 }]);
+  });
+
   it('says when a ticket has no times', async () => {
     expect(await new TestProject({}).nune('times', 'ABC-9')).toMatchObject({ exitCode: 0, report: { summary: 'No times recorded for ABC-9.', results: [] } });
   });

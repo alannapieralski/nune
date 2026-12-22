@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lastLines, parseErrors, stripAnsi } from '../../src/checks/check.js';
+import { parseErrors } from '../../src/checks/parse_errors.js';
+import { lastLines, stripAnsi } from '../../src/checks/terminal_text.js';
 
 describe('parseErrors', () => {
   it.each([
@@ -36,7 +37,7 @@ describe('parseErrors', () => {
     const output = `src/a.ts(1,1): error TS1: ${'m'.repeat(300)}\n`.repeat(12);
     expect(parseErrors(output)).toHaveLength(10);
     expect(parseErrors(output, Infinity)).toHaveLength(12);
-    expect(parseErrors(output)[0]!.message).toHaveLength(200);
+    expect(parseErrors(output)[0]?.message).toHaveLength(200);
   });
 });
 

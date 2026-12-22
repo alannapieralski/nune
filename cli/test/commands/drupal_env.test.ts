@@ -16,8 +16,10 @@ const COMPOSER_LOCK = {
 
 describe('nune env', () => {
   let site: TestSite;
-  beforeAll(async () => { site = await new TestSite().start(); });
-  afterAll(() => { site.stop(); });
+  beforeAll(async () => {
+    site = await new TestSite().start();
+  });
+  afterAll(() => site.stop());
 
   const healthyProject = () => new DrupalProject({ baseUrl: `${site.url}/clean` });
 
@@ -119,10 +121,14 @@ describe('nune env', () => {
     let baseUrl = '';
     beforeAll(async () => {
       brokenSite = createServer((_request, response) => response.writeHead(answer.status).end(answer.body));
-      await new Promise<void>((ready) => { brokenSite.listen(0, '127.0.0.1', ready); });
+      await new Promise<void>((ready) => {
+        brokenSite.listen(0, '127.0.0.1', ready);
+      });
       baseUrl = `http://127.0.0.1:${(brokenSite.address() as AddressInfo).port}`;
     });
-    afterAll(() => { brokenSite.close(); });
+    afterAll(() => {
+      brokenSite.close();
+    });
 
     it.each([
       ['a PHP fatal error behind a 200', 200, "<br />\n<b>Fatal error</b>:  Uncaught Error: no 'autoload.php'", "returned 200: Fatal error:  Uncaught Error: no 'autoload.php'"],
@@ -138,8 +144,10 @@ describe('nune env', () => {
 
 describe('nune env --fix', () => {
   let site: TestSite;
-  beforeAll(async () => { site = await new TestSite().start(); });
-  afterAll(() => { site.stop(); });
+  beforeAll(async () => {
+    site = await new TestSite().start();
+  });
+  afterAll(() => site.stop());
 
   const repairs = (project: DrupalProject) => project.drushCalls().filter((call) => !call.includes('status'));
 

@@ -17,7 +17,9 @@ export class TestSite {
   private readonly server = createServer((request, response) => this.respond(request, response));
 
   async start(): Promise<this> {
-    await new Promise<void>((ready) => { this.server.listen(0, '127.0.0.1', ready); });
+    await new Promise<void>((ready) => {
+      this.server.listen(0, '127.0.0.1', ready);
+    });
     this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
     return this;
   }

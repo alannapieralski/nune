@@ -5,10 +5,13 @@ import { TestProject } from '../support/project.js';
 import { TestSite } from '../support/site.js';
 
 let site: TestSite;
-beforeEach(async () => { site = await new TestSite().start(); });
-afterEach(() => { site.stop(); });
+beforeEach(async () => {
+  site = await new TestSite().start();
+});
+afterEach(() => site.stop());
 
-const projectFor = (config: Partial<ProjectConfig> = {}) => new TestProject({ baseUrl: site.url, widths: { default: [800] }, ...config });
+const projectFor = (config: Partial<ProjectConfig> = {}) =>
+  new TestProject({ baseUrl: site.url, widths: { default: [800] }, ...config });
 
 async function compareAfterRedesign(...flags: string[]) {
   const project = projectFor();
@@ -22,12 +25,18 @@ describe('nune page --compare', () => {
   it('passes when nothing changed', async () => {
     const project = projectFor();
     const baseline = await project.nune('page', '/layout', '--baseline');
-    expect(baseline).toMatchObject({ exitCode: 0, report: { summary: 'Baseline saved /layout at 800px: all passed.', next: 'Make the change, then rerun with --compare.' } });
+    expect(baseline.exitCode).toBe(0);
+    expect(baseline.report.summary).toBe('Baseline saved /layout at 800px: all passed.');
+    expect(baseline.report.next).toBe('Make the change, then rerun with --compare.');
 
     const { exitCode, report } = await project.nune('page', '/layout', '--compare');
     expect(exitCode).toBe(0);
     expect(report.summary).toBe('Compared /layout at 800px: all passed.');
-    expect(report.results[0]).toMatchObject({ changed: false, changedRatio: 0, baseline: baseline.report.results[0].screenshot });
+    expect(report.results[0]).toMatchObject({
+      changed: false,
+      changedRatio: 0,
+      baseline: baseline.report.results[0].screenshot,
+    });
     expect(report.results[0]).not.toHaveProperty('diffImage');
   });
 

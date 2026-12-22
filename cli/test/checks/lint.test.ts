@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lintText, rulesFor } from '../../src/checks/lint.js';
-import { ConfigError, type ProjectConfig } from '../../src/core/config.js';
+import type { ProjectConfig } from '../../src/core/config.js';
+import { ConfigError } from '../../src/core/errors.js';
 
 const project = (config: Partial<ProjectConfig>): ProjectConfig => ({ name: 'demo', roots: [], ...config });
 const everyLine = () => true;

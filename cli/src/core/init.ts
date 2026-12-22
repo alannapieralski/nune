@@ -1,101 +1,93 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
-import { nuneHome, ConfigError } from './config.js';
-import { mainRepoRoot, gitTopLevel } from './git.js';
+import { renderConfig } from './config_template.js';
+import { ConfigError } from './errors.js';
+import { gitTopLevel, mainRepoRoot } from './git.js';
+import { projectFile, projectsDir } from './paths.js';
 
-interface Pkg {
-  main?: unknown; exports?: unknown; files?: unknown;
+type ProjectType = 'drupal' | 'vue-app' | 'npm-package';
+type PackageJson = {
+  main?: unknown;
+  exports?: unknown;
+  files?: unknown;
   scripts?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
-}
+};
 
-function readPkg(dir: string): Pkg | null {
-  const p = join(dir, 'package.json');
-  if (!existsSync(p)) return null;
-  try { return JSON.parse(readFileSync(p, 'utf8')) as Pkg; } catch { return null; }
-}
+const COMPOSE_FILES = ['docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml'];
+const SCRIPT_NAMES_BY_CHECK = {
+  lint: ['lint'],
+  typecheck: ['typecheck', 'type-check', 'tsc'],
+  test: ['test'],
+  build: ['build'],
+};
 
-export function guessType(root: string): string {
-  const pkg = readPkg(root);
-  let composerDrupal = false;
-  const cj = join(root, 'composer.json');
-  if (existsSync(cj)) {
-    try { composerDrupal = /drupal/i.test(readFileSync(cj, 'utf8')); } catch { /* ignore */ }
+function readTextFile(path: string): string {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return '';
   }
-  if (existsSync(join(root, 'docroot')) || existsSync(join(root, 'web', 'core')) || composerDrupal) return 'drupal';
-  if (pkg) {
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-    if (deps.vue && deps.vite) return 'vue-app';
-    if (pkg.main || pkg.exports || pkg.files) return 'npm-package';
-  }
-  return 'vue-app';
 }
 
-export function detectChecks(root: string): Record<string, string> {
-  const scripts = readPkg(root)?.scripts ?? {};
-  const out: Record<string, string> = {};
-  const pick = (key: string, names: string[]) => {
-    const n = names.find((x) => scripts[x]);
-    if (n) out[key] = `npm run ${n}`;
-  };
-  pick('lint', ['lint']);
-  pick('typecheck', ['typecheck', 'type-check', 'tsc']);
-  pick('test', ['test']);
-  pick('build', ['build']);
-  return out;
+function readPackageJson(root: string): PackageJson | null {
+  try {
+    return JSON.parse(readTextFile(join(root, 'package.json'))) as PackageJson;
+  } catch {
+    return null;
+  }
+}
+
+function isDrupal(root: string): boolean {
+  return existsSync(join(root, 'docroot'))
+    || existsSync(join(root, 'web', 'core'))
+    || /drupal/i.test(readTextFile(join(root, 'composer.json')));
+}
+
+function guessType(root: string): ProjectType {
+  if (isDrupal(root)) return 'drupal';
+  const packageJson = readPackageJson(root);
+  const dependencies = { ...packageJson?.dependencies, ...packageJson?.devDependencies };
+  if (dependencies.vue && dependencies.vite) return 'vue-app';
+  const isPublished = packageJson?.main || packageJson?.exports || packageJson?.files;
+  return isPublished ? 'npm-package' : 'vue-app';
 }
 
 function guessContainer(root: string): string {
   if (existsSync(join(root, '.ddev'))) return 'ddev exec';
-  return ['docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml'].some((f) => existsSync(join(root, f))) ? 'docker compose exec -T web' : '';
+  const hasComposeFile = COMPOSE_FILES.some((fileName) => existsSync(join(root, fileName)));
+  return hasComposeFile ? 'docker compose exec -T web' : '';
 }
 
-export function runInit(cwd: string, name: string | undefined, force: boolean): { file: string; name: string; type: string } {
-  const main = mainRepoRoot(cwd);
-  const top = gitTopLevel(cwd);
-  if (!main || !top) throw new ConfigError('Not inside a git repository. Run `nune init` from the repository you want to set up.');
-  const projName = (name ?? basename(main)).replace(/[^A-Za-z0-9._-]/g, '-');
-  const file = join(nuneHome(), 'projects', `${projName}.yml`);
-  if (existsSync(file) && !force) throw new ConfigError(`${file} already exists. Use --force to overwrite.`);
-  const type = guessType(top);
-  const checks = detectChecks(top);
-  const home = homedir();
-  const rootStr = main.startsWith(home + '/') ? '~' + main.slice(home.length) : main;
-  const lines = [
-    `# ${file}`,
-    `name: ${projName}`,
-    `roots: [${JSON.stringify(rootStr)}]   # worktrees of this repo match too`,
-    `type: ${type}                          # drupal | vue-app | npm-package`,
-    `# baseUrl: http://localhost:8080      # TODO: set the local site URL`,
-    `# ignoreHttpsErrors: true             # local self-signed certificate only`,
-  ];
-  const container = guessContainer(top);
-  if (type === 'drupal') lines.push(`container: ${JSON.stringify(container)}   # prefix for drush and tests, "" to run on this machine`);
-  const names = Object.keys(checks);
-  if (names.length) {
-    lines.push('checks:');
-    for (const n of names) lines.push(`  ${n}: { cmd: ${JSON.stringify(checks[n])}, cwd: "." }`);
-  } else if (type === 'drupal') {
-    lines.push('checks:');
-    lines.push(`  phpcs: { cmd: "${container ? container + ' ' : ''}vendor/bin/phpcs --standard=Drupal --report=emacs {files}", ext: [php, module, install, theme], newLinesOnly: true }`);
-    lines.push('#   eslint: { cmd: "npx eslint --max-warnings 0 {files}", cwd: "docroot/themes/custom/<theme>/framework", ext: [js, vue], newLinesOnly: true }');
-  } else {
-    lines.push('checks: {}');
-    lines.push('# checks:');
-    lines.push('#   eslint: { cmd: "npx eslint {files}", cwd: ".", timeout: 300 }');
+function detectChecks(root: string): Record<string, string> {
+  const scripts = readPackageJson(root)?.scripts ?? {};
+  const checks: Record<string, string> = {};
+  for (const [check, scriptNames] of Object.entries(SCRIPT_NAMES_BY_CHECK)) {
+    const script = scriptNames.find((name) => scripts[name]);
+    if (script) checks[check] = `npm run ${script}`;
   }
-  lines.push(
-    'widths: { default: [375, 1280], full: [375, 768, 1024, 1280, 1440] }',
-    'pages:',
-    '  home: /',
-    '# mask: [".cookie-banner", "iframe", "canvas"]   # left out of screenshots and compare',
-    '# tolerance: 0.001                    # share of pixels that may differ in --compare',
-    '# ignoreErrors: ["known console message or URL"]',
-    '',
-  );
-  mkdirSync(join(nuneHome(), 'projects'), { recursive: true });
-  writeFileSync(file, lines.join('\n'));
-  return { file, name: projName, type };
+  return checks;
+}
+
+function abbreviateHome(path: string): string {
+  return path.startsWith(`${homedir()}/`) ? `~${path.slice(homedir().length)}` : path;
+}
+
+export function writeStarterConfig(cwd: string, requestedName: string | undefined, canOverwrite: boolean) {
+  const mainRoot = mainRepoRoot(cwd);
+  const topLevel = gitTopLevel(cwd);
+  if (!mainRoot || !topLevel) {
+    throw new ConfigError('Not inside a git repository. Run `nune init` from the repository you want to set up.');
+  }
+  const name = (requestedName ?? basename(mainRoot)).replace(/[^A-Za-z0-9._-]/g, '-');
+  const file = projectFile(name);
+  if (existsSync(file) && !canOverwrite) throw new ConfigError(`${file} already exists. Use --force to overwrite.`);
+  const type = guessType(topLevel);
+  const container = guessContainer(topLevel);
+  const checks = detectChecks(topLevel);
+  mkdirSync(projectsDir(), { recursive: true });
+  writeFileSync(file, renderConfig({ file, name, root: abbreviateHome(mainRoot), type, container, checks }));
+  return { file, name, type };
 }

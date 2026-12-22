@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resolveTarget } from '../../src/browser/page.js';
-import { ConfigError } from '../../src/core/config.js';
-import { GuardrailError } from '../../src/core/guard.js';
+import { resolveTarget } from '../../src/browser/target.js';
+import { ConfigError, GuardrailError } from '../../src/core/errors.js';
 import { makeTempDir } from '../support/paths.js';
 
 const config = { name: 'demo', roots: [], baseUrl: 'http://demo.test/', pages: { home: '/', news: 'news', local: 'http://localhost:3000/x' } };
