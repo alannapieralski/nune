@@ -44,6 +44,7 @@ While developing, load the plugin for one session with `claude --plugin-dir ~/De
 | `/nune:ticket` | Runs a Jira ticket from research and sizing to verified code, with Gate 1 (plan) and Gate 2 (evidence). |
 | `/nune:estimate` | Rates a ticket on work type, effort (XS to L, with hours) and merge danger. |
 | `/nune:pr` | Writes the PR description, with merge danger and evidence per criterion. |
+| `/nune:rule` | Places a correction in the hardest enforcement layer that can hold it, and proves it works. |
 | `verify-site` | Used by `/ticket`: drives `nune` for each acceptance criterion. |
 
 The PRDs that define all of this live in the "Nune" Claude Doc, Skill PRDs tab.
