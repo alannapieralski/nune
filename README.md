@@ -15,10 +15,12 @@ nune/
     scripts/                   hook scripts
     bin/nune                   the CLI, on Claude's PATH while the plugin is enabled
   cli/src/
-    core/                      commands, config, run state, git, guardrails
+    cli.ts                     reads the command line, runs one command, prints the report
+    commands/                  one file per command
+    core/                      config, run state, git, guardrails, output, errors
     checks/                    lint and code checks
     browser/                   page checks and scripted steps
-    backends/drupal/           drush, fixtures, config sync
+    backends/drupal/           drush, site checks, fixtures, config sync
 ```
 
 ## Install

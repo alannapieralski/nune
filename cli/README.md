@@ -101,3 +101,13 @@ Local hosts only (`localhost`, `127.0.0.1`, `::1`, `*.localhost`, `*.ddev.site`,
 ## Exit codes
 
 0 ok, 1 something failed, 2 usage or config error, 3 site not reachable, 4 refused by a guardrail.
+
+## Develop
+
+```sh
+npm run lint        # nune's own code rules: short files and functions, shallow nesting, no `any`
+npm run typecheck
+npm test            # builds the CLI, then runs it against temporary projects and local pages
+```
+
+Tests use two seams: the built CLI (arguments in, JSON and exit code out) and pure functions called directly. Drush is a fake script; no Drupal site is needed.
