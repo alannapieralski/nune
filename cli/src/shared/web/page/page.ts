@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import type { Browser } from 'playwright-core';
 import { compareWithBaseline, isMissingBaseline, readKnownAxeKeys, saveBaseline } from '../audit/baseline.js';
 import { launchBrowser } from '../session/browser.js';
@@ -19,6 +19,12 @@ async function auditOnce(browser: Browser, request: PageRequest, width: number, 
 
   if (mode === 'compare') {
     knownAxeKeys = readKnownAxeKeys(files);
+  }
+
+  if (mode !== 'baseline') {
+    rmSync(files.screenshot, {
+      force: true,
+    });
   }
 
   const audited = await auditWidth(browser, {

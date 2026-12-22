@@ -5,6 +5,7 @@ import { GuardrailError } from '../../../src/canon/core/errors.js';
 describe('assertSafeDrush', () => {
   it.each([
     [['sql:drop']], [['-y', 'sql-drop']], [['sql:dump']], [['sql:sync', '@a', '@b']], [['site:install']], [['core:rsync']], [['@prod', 'status']],
+    [['sql:create']], [['sql-create']], [['sin']],
   ])('refuses %j', (args) => {
     expect(() => assertSafeDrush(args)).toThrow(GuardrailError);
   });

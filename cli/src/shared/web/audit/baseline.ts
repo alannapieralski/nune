@@ -39,6 +39,10 @@ function compareWithBaseline(result: WidthResult, files: WidthFiles, tolerance =
     };
   }
 
+  if (!existsSync(files.screenshot)) {
+    return result;
+  }
+
   mkdirSync(dirname(files.diff), {
     recursive: true,
   });

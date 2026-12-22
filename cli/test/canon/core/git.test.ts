@@ -43,6 +43,15 @@ describe('changedFiles', () => {
     project.commit('topic work');
     expect(changedFiles(project.repo)).toEqual(['committed.ts']);
   });
+
+  it('lists names with non-English characters as they are', () => {
+    const project = new TestProject();
+    project.write('café.ts', 'x');
+    project.commit('add');
+    project.write('café.ts', 'changed');
+    project.write('naïve.ts', 'x');
+    expect(changedFiles(project.repo, 'HEAD').sort()).toEqual(['café.ts', 'naïve.ts']);
+  });
 });
 
 describe('addedLines', () => {

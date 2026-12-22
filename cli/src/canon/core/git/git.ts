@@ -4,6 +4,7 @@ import { MAX_OUTPUT_BYTES } from '../limits.js';
 
 const GIT_FOLDER_PATH = /[/\\]\.git$/;
 const MAIN_BRANCH_REFS = ['origin/HEAD', 'main', 'master'];
+const PLAIN_FILE_NAMES = ['-c', 'core.quotePath=false'];
 const IGNORE_ERROR_OUTPUT: ['ignore', 'pipe', 'ignore'] = ['ignore', 'pipe', 'ignore'];
 
 /** The trimmed output of a git command, or null when it fails. */
@@ -16,7 +17,7 @@ function git(cwd: string, gitArguments: string[]): string | null {
       stdio: IGNORE_ERROR_OUTPUT,
     };
 
-    return execFileSync('git', gitArguments, options).trim();
+    return execFileSync('git', [...PLAIN_FILE_NAMES, ...gitArguments], options).trim();
   } catch {
     return null;
   }

@@ -111,4 +111,22 @@ describe('nune page --compare', () => {
     const { exitCode } = await projectFor().nune('page', '/nowhere', '--baseline');
     expect(exitCode).toBe(1);
   });
+
+  it.each([
+    ['there is no earlier screenshot', false],
+    ['an earlier screenshot is left over', true],
+  ])('reports no comparison when the page cannot be captured and %s', async (_case, hasEarlierScreenshot) => {
+    const project = projectFor();
+    await project.nune('page', '/layout', '--baseline');
+
+    if (hasEarlierScreenshot) {
+      await project.nune('page', '/layout', '--compare');
+    }
+
+    site.isBroken = true;
+    const { exitCode, report } = await project.nune('page', '/layout', '--compare');
+    expect(exitCode).toBe(1);
+    expect(report.results[0].error).toContain('ERR_EMPTY_RESPONSE');
+    expect(report.results[0]).not.toHaveProperty('changed');
+  });
 });

@@ -18,6 +18,7 @@ function readFixture(name: string) {
 class TestSite {
   url = '';
   isRedesigned = false;
+  isBroken = false;
   private flakyVisits = 0;
   private readonly server = createServer((request, response) => this.respond(request, response));
 
@@ -64,6 +65,12 @@ class TestSite {
   }
 
   private respond(request: IncomingMessage, response: ServerResponse): void {
+    if (this.isBroken) {
+      request.socket.destroy();
+
+      return;
+    }
+
     const { pathname } = new URL(request.url ?? '/', this.url);
 
     function send(status: number, type: string, body: string, headers = {}) {

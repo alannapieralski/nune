@@ -134,6 +134,27 @@ describe('nune check', () => {
     project.commit('app');
     expect((await project.nune('check')).report.results[0].output).toBe('a.txt\nb.txt');
   });
+
+  it('refuses to check the house rules without --changed, rather than passing', async () => {
+    const project = new TestProject({
+      type: 'drupal',
+    });
+    const { exitCode, report } = await project.nune('check', '--only', 'house-rules');
+    expect(exitCode).toBe(2);
+    expect(report.summary).toBe('house-rules only checks new lines. Run `nune check --changed --only house-rules`.');
+  });
+
+  it('keeps --changed in the command it suggests rerunning', async () => {
+    const project = new TestProject({
+      checks: {
+        broken: {
+          cmd: 'false',
+        },
+      },
+    });
+    const { report } = await project.nune('check', '--changed');
+    expect(report.next).toBe('Fix broken, then rerun `nune check --changed --only broken`.');
+  });
 });
 
 describe('nune check --changed', () => {

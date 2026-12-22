@@ -17,23 +17,39 @@ function assertKnown(names: string[], checks: Record<string, CheckDefinition>): 
   throw new UsageError(`Unknown check "${unknown}". Configured: ${configured}.`);
 }
 
-function failedReport(results: CheckResult[], failed: CheckResult[], firstFailed: CheckResult): CommandOutcome {
+function assertCanRun(names: string[], isChangedOnly: boolean): void {
+  if (names.includes(HOUSE_RULES) && !isChangedOnly) {
+    throw new UsageError(`${HOUSE_RULES} only checks new lines. Run \`nune check --changed --only ${HOUSE_RULES}\`.`);
+  }
+}
+
+function rerunCommand(name: string, isChangedOnly: boolean): string {
+  if (isChangedOnly) {
+    return `nune check --changed --only ${name}`;
+  }
+
+  return `nune check --only ${name}`;
+}
+
+function failedReport(results: CheckResult[], failed: CheckResult[], rerun: string): CommandOutcome {
   const failedNames = failed.map(({ name }) => name).join(', ');
 
   return {
     exitCode: EXIT.failed,
     summary: `${failed.length} of ${results.length} checks failed: ${failedNames}.`,
     results,
-    next: `Fix ${firstFailed.name}, then rerun \`nune check --only ${firstFailed.name}\`.`,
+    next: rerun,
   };
 }
 
-function report(results: CheckResult[]): CommandOutcome {
+function report(results: CheckResult[], isChangedOnly: boolean): CommandOutcome {
   const failed = failuresIn(results);
   const [firstFailed] = failed;
 
   if (firstFailed) {
-    return failedReport(results, failed, firstFailed);
+    const command = rerunCommand(firstFailed.name, isChangedOnly);
+
+    return failedReport(results, failed, `Fix ${firstFailed.name}, then rerun \`${command}\`.`);
   }
 
   if (results.length === 0) {
@@ -58,14 +74,16 @@ function report(results: CheckResult[]): CommandOutcome {
 async function check({ stack, project, run, flags }: CommandInput): Promise<CommandOutcome> {
   const only = listFlag(flags, 'only');
   assertKnown(only ?? [], project.config.checks ?? {});
+  const isChangedOnly = flags.changed === true;
+  assertCanRun(only ?? [], isChangedOnly);
   const results = await runChecks(project, {
-    isChangedOnly: flags.changed === true,
+    isChangedOnly,
     only,
     base: run?.base,
     houseRules: stack,
   });
 
-  return report(results);
+  return report(results, isChangedOnly);
 }
 
 export {

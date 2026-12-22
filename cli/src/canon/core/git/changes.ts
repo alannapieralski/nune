@@ -10,8 +10,7 @@ type AddedLines = {
 const NEW_FILE_PREFIX = '+++ b/';
 const HUNK_HEADER = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;
 const CURRENT_FOLDER_PREFIX = /^\.\/?/;
-const DIFF_ARGUMENTS = [
-  '-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/',
+const DIFF_ARGUMENTS = [ 'diff', '-U0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/',
 ];
 
 function untrackedFiles(repoRoot: string): string[] {

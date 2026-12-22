@@ -20,6 +20,8 @@ const DRUSH_PATH = 'vendor/bin/drush';
 const WHITESPACE = /\s+/;
 const SITE_ALIAS = /^@[\w.-]+$/;
 const REFUSED_COMMANDS = new Set([
+  'sql:create',
+  'sql-create',
   'sql:drop',
   'sql-drop',
   'sql:sync',
@@ -32,6 +34,7 @@ const REFUSED_COMMANDS = new Set([
   'site:install',
   'site-install',
   'si',
+  'sin',
 ]);
 
 function assertSafeDrush(args: string[]): void {
