@@ -4,13 +4,18 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { PAGE_FIXTURES } from './paths.js';
 
+const OK = 200;
+const FORBIDDEN = 403;
+const NOT_FOUND = 404;
+const SERVER_ERROR = 500;
 const REDESIGN = '\n.box{height:1400px;background:#a30;}';
 const SESSION_COOKIE = 'SESSabc=1; Path=/';
 
-const readFixture = (name: string) => readFileSync(join(PAGE_FIXTURES, name), 'utf8');
+function readFixture(name: string) {
+  return readFileSync(join(PAGE_FIXTURES, name), 'utf8');
+}
 
-/** A local site that serves test/fixtures/<name>.html at /<name>. */
-export class TestSite {
+class TestSite {
   url = '';
   isRedesigned = false;
   private flakyVisits = 0;
@@ -21,6 +26,7 @@ export class TestSite {
       this.server.listen(0, '127.0.0.1', ready);
     });
     this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
+
     return this;
   }
 
@@ -29,24 +35,80 @@ export class TestSite {
     this.server.close();
   }
 
+  private sendStylesheet(send: (status: number, type: string, body: string) => void): void {
+    let styles = readFixture('layout.css');
+
+    if (this.isRedesigned) {
+      styles += REDESIGN;
+    }
+
+    send(OK, 'text/css', styles);
+  }
+
+  private statusOfAccount(request: IncomingMessage): number {
+    if (request.headers.cookie?.includes('SESSabc')) {
+      return OK;
+    }
+
+    return FORBIDDEN;
+  }
+
+  private statusOfFlakyVisit(): number {
+    this.flakyVisits += 1;
+
+    if (this.flakyVisits === 1) {
+      return SERVER_ERROR;
+    }
+
+    return OK;
+  }
+
   private respond(request: IncomingMessage, response: ServerResponse): void {
     const { pathname } = new URL(request.url ?? '/', this.url);
-    const send = (status: number, type: string, body: string, headers = {}) => {
-      response.writeHead(status, { 'content-type': type, ...headers }).end(body);
-    };
+
+    function send(status: number, type: string, body: string, headers = {}) {
+      response.writeHead(status, {
+        'content-type': type,
+        ...headers,
+      }).end(body);
+    }
+
     const page = `${pathname.slice(1)}.html`;
-    if (pathname === '/layout.css') return send(200, 'text/css', readFixture('layout.css') + (this.isRedesigned ? REDESIGN : ''));
-    if (pathname === '/login') return send(200, 'text/html', readFixture('clean.html'), { 'set-cookie': SESSION_COOKIE });
-    if (pathname === '/account') return send(request.headers.cookie?.includes('SESSabc') ? 200 : 403, 'text/html', readFixture('clean.html'));
-    if (pathname === '/flaky') return send(this.flakyVisits++ === 0 ? 500 : 200, 'text/html', readFixture('clean.html'));
-    if (existsSync(join(PAGE_FIXTURES, page))) return send(200, 'text/html', readFixture(page));
-    send(404, 'text/plain', 'not found');
+
+    if (pathname === '/layout.css') {
+      return this.sendStylesheet(send);
+    }
+
+    if (pathname === '/login') {
+      return send(OK, 'text/html', readFixture('clean.html'), {
+        'set-cookie': SESSION_COOKIE,
+      });
+    }
+
+    if (pathname === '/account') {
+      return send(this.statusOfAccount(request), 'text/html', readFixture('clean.html'));
+    }
+
+    if (pathname === '/flaky') {
+      return send(this.statusOfFlakyVisit(), 'text/html', readFixture('clean.html'));
+    }
+
+    if (existsSync(join(PAGE_FIXTURES, page))) {
+      return send(OK, 'text/html', readFixture(page));
+    }
+
+    send(NOT_FOUND, 'text/plain', 'not found');
   }
 }
 
 /** A URL on this machine that nothing listens to. */
-export async function unusedUrl(): Promise<string> {
+async function unusedUrl(): Promise<string> {
   const site = await new TestSite().start();
   site.stop();
+
   return site.url;
 }
+
+export {
+  TestSite, unusedUrl,
+};

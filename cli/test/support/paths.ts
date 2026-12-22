@@ -5,8 +5,16 @@ import { fileURLToPath } from 'node:url';
 
 const TEST_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-export const CLI_ROOT = resolve(TEST_ROOT, '..');
-export const PAGE_FIXTURES = join(TEST_ROOT, 'fixtures');
-export const FAKE_DRUSH = join(TEST_ROOT, 'support', 'fake_drush.mjs');
+const CLI_ROOT = resolve(TEST_ROOT, '..');
 
-export const makeTempDir = () => realpathSync(mkdtempSync(join(tmpdir(), 'nune-')));
+const PAGE_FIXTURES = join(TEST_ROOT, 'fixtures');
+
+const FAKE_DRUSH = join(TEST_ROOT, 'support', 'fake_drush.mjs');
+
+function makeTempDir() {
+  return realpathSync(mkdtempSync(join(tmpdir(), 'nune-')));
+}
+
+export {
+  CLI_ROOT, PAGE_FIXTURES, FAKE_DRUSH, makeTempDir,
+};

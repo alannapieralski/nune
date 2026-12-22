@@ -24,7 +24,7 @@ In order of preference:
 | Existing linter rule, in the project config | ESLint, phpcs, Twig lint config in the repository | Everyone on the project. Needs approval |
 | Existing linter rule, run by nune | The check's `cmd` in `~/.nune/projects/<project>.yml`, such as `--rule 'curly: error'` | This machine |
 | Pattern rule | `rules` in the same file: `name`, `ext`, `pattern`, `message` | This machine |
-| Built-in house rule | `HOUSE_RULES` in the nune repository's `cli/src/checks/lint.ts` | Every nune user on Drupal, after a CLI build. No project change |
+| Built-in house rule | `TWIG_HOUSE_RULES` in the nune repository's `cli/src/stacks/drupal/house_rules/twig_rules.ts` | Every nune user on Drupal, after a CLI build. No project change |
 
 Prefer a real linter rule to a regex: it parses the code, so it misses less. Use a pattern only for what no linter covers. Set `newLinesOnly: true` on a check so old code does not fail, and count the old cases down separately. A Stop hook runs `nune check` during a ticket run, so a failing check blocks finishing.
 

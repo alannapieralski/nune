@@ -7,7 +7,12 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node20',
-  banner: { js: '#!/usr/bin/env node' },
+  banner: {
+    js: '#!/usr/bin/env node',
+  },
   packages: 'external',
+  loader: {
+    '.php': 'text',
+  },
 });
 chmodSync('dist/nune.js', 0o755);

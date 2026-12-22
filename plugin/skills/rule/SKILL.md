@@ -20,7 +20,7 @@ Done when: a reader could sort new code into bad or good.
 
 ## 2. Find an existing rule
 
-Search the project's lint and phpcs configs, `rules` and `checks` in `~/.nune/projects/<project>.yml`, the built-in `HOUSE_RULES` in the nune repository's `cli/src/checks/lint.ts`, `~/.nune/projects/<project>.md`, the project and user `CLAUDE.md`, the `numiko-*-standards` skills, this plugin's skills and agents, and `~/.nune/rules.md`.
+Search the project's lint and phpcs configs, `rules` and `checks` in `~/.nune/projects/<project>.yml`, the built-in `TWIG_HOUSE_RULES` in the nune repository's `cli/src/stacks/drupal/house_rules/twig_rules.ts`, `~/.nune/projects/<project>.md`, the project and user `CLAUDE.md`, the `numiko-*-standards` skills, this plugin's skills and agents, and `~/.nune/rules.md`.
 
 If one already covers it, do not add a second. Read `references/failed-rule.md` and find why it did not work. Change nothing yet: the fix goes through steps 3 to 6.
 
