@@ -3,7 +3,7 @@ import type { CommandOutcome, ReportOwner } from '../command.js';
 type Report = {
   command: string;
   owner: ReportOwner;
-  outcome: CommandOutcome
+  outcome: CommandOutcome;
 };
 type Envelope = {
   ok: boolean;
@@ -18,5 +18,6 @@ type Envelope = {
 };
 
 export {
-  type Envelope, type Report,
+  type Envelope,
+  type Report,
 };

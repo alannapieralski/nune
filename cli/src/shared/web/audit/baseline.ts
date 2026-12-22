@@ -9,6 +9,10 @@ import { diffScreenshots } from './screenshot_diff.js';
 const RATIO_PRECISION = 1e6;
 const NO_BASELINE = 'No baseline at';
 
+function roundRatio(ratio: number): number {
+  return Math.round(ratio * RATIO_PRECISION) / RATIO_PRECISION;
+}
+
 function readKnownAxeKeys({ baselineAxe }: WidthFiles): Set<string> | undefined {
   if (!existsSync(baselineAxe)) {
     return undefined;
@@ -46,13 +50,15 @@ function compareWithBaseline(result: WidthResult, files: WidthFiles, tolerance =
   mkdirSync(dirname(files.diff), {
     recursive: true,
   });
+
   const ratio = diffScreenshots(files.baseline, files.screenshot, files.diff);
   const hasChanged = ratio > tolerance;
+
   const compared: WidthResult = {
     ...result,
     ok: result.ok && !hasChanged,
     baseline: files.baseline,
-    changedRatio: Math.round(ratio * RATIO_PRECISION) / RATIO_PRECISION,
+    changedRatio: roundRatio(ratio),
     changed: hasChanged,
   };
 
@@ -64,5 +70,8 @@ function compareWithBaseline(result: WidthResult, files: WidthFiles, tolerance =
 }
 
 export {
-  compareWithBaseline, isMissingBaseline, readKnownAxeKeys, saveBaseline,
+  compareWithBaseline,
+  isMissingBaseline,
+  readKnownAxeKeys,
+  saveBaseline,
 };

@@ -10,7 +10,7 @@ type RunState = {
   startedAt: string;
   root: string;
   runDir: string;
-  base?: string
+  base?: string;
 };
 
 const NO_TICKET = '_adhoc';
@@ -25,14 +25,18 @@ function runDirFor(project: string, run: RunState | null): string {
 
 function startRun({ config, repoRoot }: Project, ticket: string): RunState {
   const directory = runDir(config.name, ticket);
+
   mkdirSync(directory, {
     recursive: true,
   });
+
   mkdirSync(dirname(stateFile(config.name)), {
     recursive: true,
   });
+
   const base = startLog(directory, ticket, repoRoot);
   const startedAt = new Date().toISOString();
+
   const run: RunState = {
     ticket,
     startedAt,
@@ -40,6 +44,7 @@ function startRun({ config, repoRoot }: Project, ticket: string): RunState {
     runDir: directory,
     base,
   };
+
   writeJsonFile(stateFile(config.name), run);
 
   return run;
@@ -56,5 +61,9 @@ function stopRun(project: string, run: RunState | null): void {
 }
 
 export {
-  readRun, runDirFor, startRun, stopRun, type RunState,
+  readRun,
+  runDirFor,
+  startRun,
+  stopRun,
+  type RunState,
 };

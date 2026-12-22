@@ -47,6 +47,7 @@ describe('parseErrors', () => {
       '/repo/src/c.vue',
       '  1:1  error  Missing key  vue/require-v-for-key',
     ].join('\r\n');
+
     expect(parseErrors(output)).toEqual([
       {
         file: '/repo/src/b.js',
@@ -75,6 +76,7 @@ describe('parseErrors', () => {
 
   it('stops at ten errors unless told otherwise, and shortens long messages', () => {
     const output = `src/a.ts(1,1): error TS1: ${'m'.repeat(300)}\n`.repeat(12);
+
     expect(parseErrors(output)).toHaveLength(10);
     expect(parseErrors(output, Infinity)).toHaveLength(12);
     expect(parseErrors(output)[0]?.message).toHaveLength(200);

@@ -13,7 +13,7 @@ type PageRequest = {
   widths: number[];
   steps?: {
     name: string;
-    list: Step[]
+    list: Step[];
   };
   user?: string;
   mask?: string[];
@@ -21,5 +21,6 @@ type PageRequest = {
 };
 
 export {
-  type PageMode, type PageRequest,
+  type PageMode,
+  type PageRequest,
 };

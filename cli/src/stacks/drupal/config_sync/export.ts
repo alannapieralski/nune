@@ -40,7 +40,9 @@ function exportInContainer(project: Project): void {
 function archiveActiveConfig(project: Project): Buffer {
   deleteContainerExport(project);
   exportInContainer(project);
+
   const archive = runInContainer(project, ['tar', '-C', CONTAINER_EXPORT_DIR, '-cf', '-', '.']);
+
   deleteContainerExport(project);
 
   if (archive.exitCode !== 0) {
@@ -53,13 +55,16 @@ function archiveActiveConfig(project: Project): Buffer {
 /** Replaces a folder with the active config of the site, and returns the number of items. */
 function exportConfig(project: Project, destination: string): number {
   const archive = archiveActiveConfig(project);
+
   rmSync(destination, {
     recursive: true,
     force: true,
   });
+
   mkdirSync(destination, {
     recursive: true,
   });
+
   const unpacked = spawnSync('tar', ['-xf', '-', '-C', destination], {
     input: archive,
   });
@@ -75,5 +80,7 @@ export {
   AFTER_FOLDER,
   baselineDir,
   BEFORE_FOLDER,
-  YAML_SUFFIX, exportConfig, listYamlFiles,
+  YAML_SUFFIX,
+  exportConfig,
+  listYamlFiles,
 };

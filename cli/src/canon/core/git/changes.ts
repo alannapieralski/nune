@@ -4,12 +4,13 @@ import { defaultBase, git } from './git.js';
 import { TRAILING_SLASHES } from '../text/text.js';
 
 type AddedLines = {
-  has: (file: string, line: number) => boolean
+  has: (file: string, line: number) => boolean;
 };
 
 const NEW_FILE_PREFIX = '+++ b/';
 const HUNK_HEADER = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;
 const CURRENT_FOLDER_PREFIX = /^\.\/?/;
+
 const DIFF_ARGUMENTS = [ 'diff', '-U0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/',
 ];
 
@@ -90,5 +91,8 @@ function filterToCwd(files: string[], cwd: string): string[] {
 }
 
 export {
-  addedLines, changedFiles, filterToCwd, type AddedLines,
+  addedLines,
+  changedFiles,
+  filterToCwd,
+  type AddedLines,
 };

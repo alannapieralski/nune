@@ -4,7 +4,7 @@ import { COMMAND_NOT_RUN_EXIT_CODE, MS_PER_SECOND } from '../../core/limits.js';
 type ShellResult = {
   exitCode: number | null;
   output: string;
-  hasTimedOut: boolean
+  hasTimedOut: boolean;
 };
 
 const MAX_OUTPUT_LENGTH = 400_000;
@@ -78,11 +78,13 @@ function runShell(command: string, cwd: string, timeoutSeconds: number): Promise
 
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
+
     child.on('close', (exitCode) => finish({
       exitCode,
       output,
       hasTimedOut,
     }));
+
     child.on('error', (error) => {
       finish({
         exitCode: COMMAND_NOT_RUN_EXIT_CODE,
@@ -94,5 +96,7 @@ function runShell(command: string, cwd: string, timeoutSeconds: number): Promise
 }
 
 export {
-  runShell, shellQuote, type ShellResult,
+  runShell,
+  shellQuote,
+  type ShellResult,
 };

@@ -48,6 +48,7 @@ function stoppedOutcome(removed: number, run: RunState | null, project: string):
 function stop(input: CommandInput): CommandOutcome {
   const { project, run } = input;
   const removal = removeRunFixtures(input);
+
   stopRun(project.config.name, run);
 
   if (run && removal.left.length > 0) {

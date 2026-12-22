@@ -7,13 +7,13 @@ type ScriptMessages = {
   CREATED: FixtureRecord;
   URL: {
     name: string;
-    url: string
+    url: string;
   };
   REMOVED: {
-    uuid: string
+    uuid: string;
   };
   ERROR: {
-    message: string
+    message: string;
   };
   DONE: object;
 };

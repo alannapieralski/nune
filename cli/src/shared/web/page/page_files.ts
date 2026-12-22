@@ -6,7 +6,7 @@ type WidthFiles = {
   screenshot: string;
   baseline: string;
   baselineAxe: string;
-  diff: string
+  diff: string;
 };
 
 const BASELINE_FOLDER = 'baseline';
@@ -41,5 +41,7 @@ function filesFor(request: PageRequest, width: number): WidthFiles {
 }
 
 export {
-  captureFolder, filesFor, type WidthFiles,
+  captureFolder,
+  filesFor,
+  type WidthFiles,
 };

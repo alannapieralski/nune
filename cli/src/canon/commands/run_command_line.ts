@@ -14,7 +14,7 @@ import { init } from './setup/init.js';
 type CommandLine = {
   name: string;
   args: string[];
-  flags: Flags
+  flags: Flags;
 };
 type Attempt = Omit<Report, 'command'>;
 
@@ -125,7 +125,9 @@ async function runCommand(commandLine: CommandLine, stack: Stack): Promise<Attem
 
     const command = findCommand(commandLine.name, commandLine.flags, stack);
     const input = readInput(commandLine, stack);
+
     owner = ownerOf(input);
+
     const outcome = await command(input);
 
     return {
@@ -164,5 +166,6 @@ async function runCommandLine(commandLineArguments: string[], stack: Stack): Pro
 }
 
 export {
-  isPretty, runCommandLine,
+  isPretty,
+  runCommandLine,
 };

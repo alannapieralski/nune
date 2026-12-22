@@ -8,6 +8,7 @@ import { judgeNewLines } from './new_lines.js';
 import { runShell, type ShellResult } from './run_shell.js';
 
 const DEFAULT_TIMEOUT_SECONDS = 300;
+
 const SKIPPED: Outcome = {
   ok: true,
   skipped: true,

@@ -9,11 +9,12 @@ type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
 type LoginRequest = {
   project: Project;
   user: string;
-  site: WebSite
+  site: WebSite;
 };
 
 async function openLoginLink(context: BrowserContext, link: string, user: string): Promise<void> {
   const page = await context.newPage();
+
   await page.goto(link, {
     waitUntil: 'domcontentloaded',
   }).catch(() => {
@@ -24,12 +25,14 @@ async function openLoginLink(context: BrowserContext, link: string, user: string
 /** Logs in through a one-time link and returns the cookies to reuse. */
 async function logIn(browser: Browser, { project, user, site }: LoginRequest): Promise<Session> {
   const link = site.createLoginLink(project, user);
+
   const context = await browser.newContext({
     ignoreHTTPSErrors: allowsAnyCertificate(project.config),
   });
 
   try {
     await openLoginLink(context, link, user);
+
     const session = await context.storageState();
     const hasSessionCookie = session.cookies.some((cookie) => site.sessionCookie.test(cookie.name));
 
@@ -44,5 +47,6 @@ async function logIn(browser: Browser, { project, user, site }: LoginRequest): P
 }
 
 export {
-  logIn, type Session,
+  logIn,
+  type Session,
 };

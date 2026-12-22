@@ -17,6 +17,7 @@ describe('parseSteps', () => {
 - expect: { selector: "#q", visible: true }
 - expect: { url: /search }
 `);
+
     expect(steps.map((step) => step.action)).toEqual([
       'click', 'hover', 'focus', 'scrollTo', 'press', 'type', 'select', 'resize', 'wait', 'wait', 'expect', 'expect',
     ]);

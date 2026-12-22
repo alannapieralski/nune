@@ -7,7 +7,7 @@ import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
 
 type SiteResponse = {
   status: number;
-  fatalError?: string
+  fatalError?: string;
 };
 
 const TIMEOUT_MS = 30_000;
@@ -23,11 +23,15 @@ function findFatalError(body: string): string | undefined {
 
 function readResponse(response: IncomingMessage, done: (result: SiteResponse | null) => void): void {
   let body = '';
+
   response.setEncoding('utf8');
+
   response.on('data', (chunk) => {
     body += chunk;
   });
+
   response.on('error', () => done(null));
+
   response.on('end', () => done({
     status: response.statusCode ?? 0,
     fatalError: findFatalError(body),
@@ -49,6 +53,7 @@ function requestSite(url: string, canUseAnyCertificate: boolean): Promise<SiteRe
 
   return new Promise((done) => {
     const request = send(url, options, (response) => readResponse(response, done));
+
     request.on('timeout', () => request.destroy());
     request.on('error', () => done(null));
     request.end();

@@ -5,7 +5,7 @@ import type { Changes } from './check_result.js';
 
 type CheckLocation = {
   cwd: string;
-  project: Project
+  project: Project;
 };
 
 /** Finds the changed file an error is about. A container may report it under another root. */
@@ -32,6 +32,7 @@ function judgeNewLines(errors: CheckError[], location: CheckLocation, { files, a
       file,
     };
   });
+
   const newErrors = locatedErrors.filter((error) => !files.includes(error.file) || added.has(error.file, error.line));
   const oldErrorCount = errors.length - newErrors.length;
 

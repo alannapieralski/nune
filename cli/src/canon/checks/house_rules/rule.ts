@@ -12,5 +12,6 @@ function extensionOf(file: string): string {
 }
 
 export {
-  extensionOf, findPattern,
+  extensionOf,
+  findPattern,
 };

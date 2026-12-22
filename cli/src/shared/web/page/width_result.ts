@@ -47,5 +47,8 @@ function isClean(result: WidthResult): boolean {
 }
 
 export {
-  emptyResult, hasLoaded, isClean, type WidthResult,
+  emptyResult,
+  hasLoaded,
+  isClean,
+  type WidthResult,
 };

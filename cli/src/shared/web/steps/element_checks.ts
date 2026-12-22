@@ -130,5 +130,6 @@ const checkAttributes: ElementCheck = async function checkAttributes(element, { 
 const ELEMENT_CHECKS = [checkVisible, checkFocused, checkReachable, checkText, checkValue, checkCss, checkAttributes];
 
 export {
-  ELEMENT_CHECKS, type Expectation,
+  ELEMENT_CHECKS,
+  type Expectation,
 };

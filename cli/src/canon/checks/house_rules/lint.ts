@@ -82,5 +82,8 @@ function lintChanged(repoRoot: string, files: string[], added: AddedLines, rules
 }
 
 export {
-  lintChanged, lintText, rulesFor, type StackRules,
+  lintChanged,
+  lintText,
+  rulesFor,
+  type StackRules,
 };

@@ -4,7 +4,7 @@ import { hostOf, isAnalyticsHost } from '../../../canon/core/guard.js';
 type PageProblems = {
   consoleErrors: string[];
   pageErrors: string[];
-  failedRequests: string[]
+  failedRequests: string[];
 };
 
 const FIRST_ERROR_STATUS = 400;
@@ -46,9 +46,11 @@ function collectFailedRequest(request: Request, { failedRequests }: PageProblems
 /** Adds each problem to the lists while the page runs. */
 function collectProblems(page: Page, problems: PageProblems): void {
   page.on('console', (message) => collectConsoleError(message, problems));
+
   page.on('pageerror', (error) => {
     problems.pageErrors.push(String(error.message ?? error));
   });
+
   page.on('response', (response) => collectErrorResponse(response, problems));
   page.on('requestfailed', (request) => collectFailedRequest(request, problems));
 }
@@ -71,7 +73,7 @@ function hasProblems(problems: PageProblems): boolean {
 
 /** Leaves out problems that contain a known text, and counts them. */
 function withoutKnown(problems: PageProblems, knownTexts: string[]): PageProblems & {
-  ignored?: number
+  ignored?: number;
 } {
   function isUnknown(problem: string): boolean {
     return !knownTexts.some((text) => problem.includes(text));
@@ -99,5 +101,10 @@ function shortenProblems(problems: PageProblems): PageProblems {
 }
 
 export {
-  collectProblems, FIRST_ERROR_STATUS, hasProblems, shortenProblems, withoutKnown, type PageProblems,
+  collectProblems,
+  FIRST_ERROR_STATUS,
+  hasProblems,
+  shortenProblems,
+  withoutKnown,
+  type PageProblems,
 };

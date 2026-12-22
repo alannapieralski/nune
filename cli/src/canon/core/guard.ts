@@ -1,5 +1,6 @@
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1'];
 const LOCAL_SUFFIXES = ['.localhost', '.ddev.site', '.test'];
+
 const ANALYTICS_HOSTS = [
   'google-analytics.com',
   'googletagmanager.com',
@@ -11,6 +12,7 @@ const ANALYTICS_HOSTS = [
   'segment.com',
   'segment.io',
 ];
+
 const SECRET_FILES = ['.env', 'settings.local.php'];
 const ENVIRONMENT_FILE_PREFIX = '.env.';
 const DATABASE_DUMP = /\.(sql|sql\.gz|dump)$/i;
@@ -62,5 +64,10 @@ function isSecretPath(path: string): boolean {
 }
 
 export {
-  hostOf, isAnalyticsHost, isHttpUrl, isLocalHost, isLocalUrl, isSecretPath,
+  hostOf,
+  isAnalyticsHost,
+  isHttpUrl,
+  isLocalHost,
+  isLocalUrl,
+  isSecretPath,
 };

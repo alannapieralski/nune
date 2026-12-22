@@ -1,7 +1,7 @@
 type ErrorFormat = {
   tool: string;
   pattern: RegExp;
-  defaultRule: string
+  defaultRule: string;
 };
 
 const TSC = /^(?<file>.+?)\((?<line>\d+),\d+\):\s+error\s+(?<rule>TS\d+):\s+(?<message>.*)$/;

@@ -12,7 +12,9 @@ function drush({ project, args }: CommandInput): CommandOutcome {
   }
 
   assertSafeDrush(args);
+
   const { exitCode, stdout, stderr } = runDrush(project, args);
+
   const results = {
     exitCode,
     stdout: lastLines(stdout.toString(), STDOUT_LINES),

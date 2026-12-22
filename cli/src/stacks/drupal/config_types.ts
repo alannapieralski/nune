@@ -2,7 +2,7 @@ import type { Project, ProjectConfig } from '../../canon/core/project/config_typ
 
 type DrupalConfig = ProjectConfig & {
   container?: string;
-  configSync?: string
+  configSync?: string;
 };
 
 function drupalConfig({ config }: Project): DrupalConfig {
@@ -10,5 +10,6 @@ function drupalConfig({ config }: Project): DrupalConfig {
 }
 
 export {
-  drupalConfig, type DrupalConfig,
+  drupalConfig,
+  type DrupalConfig,
 };

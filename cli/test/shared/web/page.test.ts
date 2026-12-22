@@ -6,9 +6,11 @@ import { TestProject } from '../../support/project.js';
 import { TestSite, unusedUrl } from '../../support/site.js';
 
 let site: TestSite;
+
 beforeAll(async () => {
   site = await new TestSite().start();
 });
+
 afterAll(() => site.stop());
 
 function projectFor(config: Partial<ProjectConfig> = {}) {
@@ -37,6 +39,7 @@ async function checkPage(path: string, config: Partial<ProjectConfig> = {}) {
 describe('nune page', () => {
   it('passes a clean page, with a screenshot per width', async () => {
     const { exitCode, report } = await projectFor().nune('page', 'home', '--widths', '375,800', '--ac', 'AC1');
+
     expect(exitCode).toBe(0);
     expect(report.summary).toBe('[AC1] Checked home at 375, 800px: all passed.');
     expect(report.next).toBe('No action needed.');
@@ -48,11 +51,13 @@ describe('nune page', () => {
         axe: [],
         overflowX: false,
       });
+
       expect(result).toMatchObject({
         consoleErrors: [],
         pageErrors: [],
         failedRequests: [],
       });
+
       expect(result).not.toHaveProperty('flaky');
       expect(existsSync(result.screenshot)).toBe(true);
     }
@@ -73,13 +78,15 @@ describe('nune page', () => {
     const { report } = await projectFor({
       widths,
     }).nune('page', '/clean', ...flags);
+
     expect(report.results.map((result: {
-      width: number
+      width: number;
     }) => result.width)).toEqual(expected);
   });
 
   it('fails on a console error', async () => {
     const { exitCode, report, result } = await checkPage('/console-error');
+
     expect(exitCode).toBe(1);
     expect(report.summary).toBe('Checked /console-error at 800px: 1 of 1 widths failed.');
     expect(report.next).toBe('Open the failing screenshot or diffImage, fix, rerun.');
@@ -88,6 +95,7 @@ describe('nune page', () => {
 
   it('fails on a script error', async () => {
     const { exitCode, result } = await checkPage('/script-error');
+
     expect(exitCode).toBe(1);
     expect(result.pageErrors).toEqual(['fixture script error']);
   });
@@ -96,7 +104,9 @@ describe('nune page', () => {
     const { exitCode, result } = await checkPage('/console-error', {
       ignoreErrors: ['fixture console'],
     });
+
     expect(exitCode).toBe(0);
+
     expect(result).toMatchObject({
       consoleErrors: [],
       ignored: 1,
@@ -105,7 +115,9 @@ describe('nune page', () => {
 
   it('fails on low contrast', async () => {
     const { exitCode, result } = await checkPage('/low-contrast');
+
     expect(exitCode).toBe(1);
+
     expect(result.axe).toMatchObject([{
       id: 'color-contrast',
       impact: 'serious',
@@ -116,6 +128,7 @@ describe('nune page', () => {
 
   it('fails on a missing image', async () => {
     const { exitCode, result } = await checkPage('/missing-image');
+
     expect(exitCode).toBe(1);
     expect(result.failedRequests.join()).toMatch(/^404 GET http/);
     expect(result.consoleErrors).toEqual([]);
@@ -123,18 +136,21 @@ describe('nune page', () => {
 
   it('fails on sideways overflow', async () => {
     const { exitCode, result } = await checkPage('/overflow');
+
     expect(exitCode).toBe(1);
     expect(result.overflowX).toBe(true);
   });
 
   it('fails on a page that does not exist', async () => {
     const { exitCode, result } = await checkPage('/nowhere');
+
     expect(exitCode).toBe(1);
     expect(result.status).toBe(404);
   });
 
   it('marks a page that passes on the second try as flaky', async () => {
     const { exitCode, report, result } = await checkPage('/flaky');
+
     expect(exitCode).toBe(0);
     expect(report.summary).toBe('Checked /flaky at 800px: all passed (flaky on first try).');
     expect(result.flaky).toBe(true);
@@ -142,6 +158,7 @@ describe('nune page', () => {
 
   it('blocks analytics silently, and reports a blocked form post to another host', async () => {
     const { exitCode, result } = await checkPage('/off-site');
+
     expect(exitCode).toBe(1);
     expect(result.failedRequests).toHaveLength(1);
     expect(result.failedRequests[0]).toMatch(/^net::ERR_BLOCKED_BY_CLIENT\S* POST https:\/\/api\.example\.com\/orders$/);
@@ -150,7 +167,9 @@ describe('nune page', () => {
   it('exits 3 when the site is down', async () => {
     const url = await unusedUrl();
     const { exitCode, report } = await projectFor().nune('page', url);
+
     expect(exitCode).toBe(3);
+
     expect(report).toMatchObject({
       summary: `Site not reachable at ${url}. Start it, then retry.`,
       next: 'Start the local site, then rerun.',
@@ -176,6 +195,7 @@ describe('nune page', () => {
     [['home', '--steps', 'missing.yml'], /^No steps file at .*\/_adhoc\/missing\.yml\.$/],
   ])('exits 2 for %j', async (args, summary) => {
     const { exitCode, report } = await projectFor().nune('page', ...args);
+
     expect(exitCode).toBe(2);
     expect(report.summary).toMatch(summary);
   });
@@ -189,6 +209,7 @@ describe('nune page --as', () => {
         default: [800],
       },
     });
+
     project.drushAnswers({
       'user:login': login,
     });
@@ -198,9 +219,11 @@ describe('nune page --as', () => {
 
   it('opens the page as that user', async () => {
     expect((await checkPage('/account')).result.status).toBe(403);
+
     const { exitCode, report } = await drupalProject({
       stdout: `${site.url}/login\n`,
     }).nune('page', '/account', '--as', 'editor');
+
     expect(exitCode).toBe(0);
     expect(report.results[0].screenshot).toMatch(/account--as-editor-800\.png$/);
   });
@@ -226,6 +249,7 @@ describe('nune page --as', () => {
     const { exitCode, report } = await drupalProject({
       stdout: `${site.url}/clean`,
     }).nune('page', '/account', '--as', 'editor');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toBe('Logging in as "editor" did not start a session.');
   });
@@ -238,10 +262,13 @@ it('nune page @fixture opens a seeded page', async () => {
       default: [800],
     },
   });
+
   await project.nune('start', 'ABC-1');
   project.writeRun('ABC-1', 'fixtures.yml', 'clean: { type: node, bundle: page, fields: { title: Clean } }\n');
   await project.nune('seed');
+
   const { exitCode, report } = await project.nune('page', '@clean');
+
   expect(exitCode).toBe(0);
   expect(report.results[0].screenshot).toBe(`${project.runDir('ABC-1')}screens/clean-800.png`);
 });

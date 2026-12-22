@@ -12,7 +12,9 @@ async function initialise(files: Record<string, string>) {
   }
 
   const { exitCode, report } = await project.nune('init', '--name', 'site');
+
   expect(exitCode).toBe(0);
+
   expect(report).toMatchObject({
     command: 'init',
     project: 'site',
@@ -30,6 +32,7 @@ describe('nune init', () => {
       build: 'vite build',
       dev: 'vite',
     };
+
     const config = await initialise({
       'package.json': JSON.stringify({
         scripts,
@@ -41,6 +44,7 @@ describe('nune init', () => {
         },
       }),
     });
+
     expect(config).toMatchObject({
       name: 'site',
       type: 'vue-app',
@@ -48,6 +52,7 @@ describe('nune init', () => {
         home: '/',
       },
     });
+
     expect(config.checks).toEqual({
       lint: {
         cmd: 'npm run lint',
@@ -108,10 +113,13 @@ describe('nune init', () => {
       'docroot/index.php': '',
       ...files,
     });
+
     expect(config.container).toBe(container);
+
     expect(config.checks.phpcs).toMatchObject({
       newLinesOnly: true,
     });
+
     expect(config.checks.phpcs.cmd).toBe(`${phpcs} --standard=Drupal --report=emacs {files}`);
   });
 
@@ -121,12 +129,14 @@ describe('nune init', () => {
 
   it('matches the repository afterwards', async () => {
     const project = new TestProject();
+
     await project.nune('init', '--name', 'site');
     expect((await project.nune('check')).report.project).toBe('site');
   });
 
   it('names the project after its folder, in letters a file name can hold', async () => {
     const project = new TestProject();
+
     expect((await project.nune('init')).report.project).toBe(basename(project.repo));
     expect((await project.nune('init', '--name', 'My site!')).report.project).toBe('My-site-');
   });
@@ -134,6 +144,7 @@ describe('nune init', () => {
   it('only overwrites a config with --force', async () => {
     const project = new TestProject({});
     const refused = await project.nune('init', '--name', 'demo');
+
     expect(refused.exitCode).toBe(2);
     expect(refused.report.summary).toBe(`${join(project.home, 'projects', 'demo.yml')} already exists. Use --force to overwrite.`);
     expect((await project.nune('init', '--name', 'demo', '--force')).exitCode).toBe(0);
@@ -141,6 +152,7 @@ describe('nune init', () => {
 
   it('needs a git repository', async () => {
     const { exitCode, report } = await new TestProject().nuneFrom(makeTempDir(), 'init');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toMatch(/^Not inside a git repository/);
   });

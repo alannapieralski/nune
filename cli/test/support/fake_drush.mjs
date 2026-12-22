@@ -26,10 +26,12 @@ function removeUnused(specs, usedBy) {
       print('ERROR', {
         message: `${name} is in use`,
       });
+
       continue;
     }
 
     present.delete(name);
+
     print('REMOVED', {
       uuid,
     });
@@ -79,6 +81,7 @@ function runEntityScript() {
 }
 
 appendFileSync(join(stateDir, 'calls.log'), `${args.join(' ')}\n`);
+
 const response = readState('responses.json', {})[command];
 
 if (response) {
@@ -87,6 +90,7 @@ if (response) {
   process.exitCode = response.exitCode ?? 0;
 } else if (command === 'config:export') {
   const destination = args.find((arg) => arg.startsWith('--destination=')).split('=')[1];
+
   cpSync(join(stateDir, 'active-config'), destination, {
     recursive: true,
   });

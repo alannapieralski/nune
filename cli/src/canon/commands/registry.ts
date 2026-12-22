@@ -30,6 +30,7 @@ function findCommand(name: string, flags: Flags, stack: Stack): Command {
     ...CANON_COMMANDS,
     ...stack.commands,
   }));
+
   const command = commands.get(name);
 
   if (!command) {

@@ -13,7 +13,7 @@ import { emptyResult, isClean, type WidthResult } from './width_result.js';
 type WidthAudit = Inspection & {
   config: ProjectConfig;
   width: number;
-  session?: Session
+  session?: Session;
 };
 
 const VIEWPORT_HEIGHT = 900;
@@ -40,10 +40,13 @@ function openContext(browser: Browser, { config, width, steps, session }: WidthA
 
 async function withTimeout(work: Promise<void>, timeoutMs: number): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
+
   const timeLimit = new Promise<never>((_, reject) => {
     const timeoutError = new Error(`Timed out after ${timeoutMs / MS_PER_SECOND}s`);
+
     timer = setTimeout(() => reject(timeoutError), timeoutMs);
   });
+
   await Promise.race([work, timeLimit]).finally(() => clearTimeout(timer));
 }
 
@@ -57,6 +60,7 @@ function timeoutFor({ steps }: WidthAudit): number {
 
 function finaliseResult({ result }: AuditedWidth, { config }: WidthAudit): WidthResult {
   const remainingProblems = withoutKnown(result, config.ignoreErrors ?? []);
+
   const filtered = {
     ...result,
     ...remainingProblems,
@@ -74,6 +78,7 @@ async function auditWidth(browser: Browser, audit: WidthAudit): Promise<AuditedW
     axeKeys: [],
     result: emptyResult(audit.width, audit.screenshotPath),
   };
+
   const context = await openContext(browser, audit);
 
   try {

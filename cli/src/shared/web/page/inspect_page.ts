@@ -16,7 +16,7 @@ type Inspection = {
 };
 type AuditedWidth = {
   result: WidthResult;
-  axeKeys: string[]
+  axeKeys: string[];
 };
 
 const AUDIT_ERROR_LENGTH = 200;
@@ -35,6 +35,7 @@ async function performSteps(page: Page, result: WidthResult, steps?: Step[]): Pr
 async function auditAccessibility(page: Page, audited: AuditedWidth, knownKeys?: Set<string>): Promise<void> {
   try {
     const { newViolations, keys } = await runAxe(page, knownKeys);
+
     audited.axeKeys = keys;
     audited.result.axe = newViolations;
 
@@ -63,11 +64,16 @@ function hasHorizontalOverflow(page: Page): Promise<boolean> {
 
 async function inspectPage(context: BrowserContext, inspection: Inspection, audited: AuditedWidth): Promise<void> {
   const { result } = audited;
+
   context.setDefaultTimeout(PAGE_TIMEOUT_MS);
   await guardRequests(context);
+
   const page = await context.newPage();
+
   collectProblems(page, result);
+
   const response = await openPage(page, inspection.url);
+
   result.status = response?.status() ?? null;
   await waitUntilSettled(page);
   await performSteps(page, result, inspection.steps);
@@ -77,5 +83,8 @@ async function inspectPage(context: BrowserContext, inspection: Inspection, audi
 }
 
 export {
-  AUDIT_ERROR_LENGTH, inspectPage, type AuditedWidth, type Inspection,
+  AUDIT_ERROR_LENGTH,
+  inspectPage,
+  type AuditedWidth,
+  type Inspection,
 };

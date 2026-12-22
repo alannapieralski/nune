@@ -13,13 +13,13 @@ type ConfigResult = {
   name: string;
   ok: boolean;
   change: ConfigChange;
-  state: ConfigState
+  state: ConfigState;
 };
 type Comparison = {
   before: string;
   after: string;
   syncDir: string;
-  shouldWrite: boolean
+  shouldWrite: boolean;
 };
 
 const DEFAULT_SYNC_DIR = 'config/sync';
@@ -47,6 +47,7 @@ function writeOrDelete(path: string, content: string | null): void {
   mkdirSync(dirname(path), {
     recursive: true,
   });
+
   writeFileSync(path, content);
 }
 
@@ -120,6 +121,7 @@ function compareWithBaseline(project: Project, runDir: string, shouldWrite: bool
   }
 
   const after = join(runDir, AFTER_FOLDER);
+
   exportConfig(project, after);
 
   return compareConfig({
@@ -132,5 +134,6 @@ function compareWithBaseline(project: Project, runDir: string, shouldWrite: bool
 
 export {
   compareConfig,
-  compareWithBaseline, type ConfigResult,
+  compareWithBaseline,
+  type ConfigResult,
 };

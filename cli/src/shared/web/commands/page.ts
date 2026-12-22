@@ -12,6 +12,7 @@ import { readMode, readSteps, readTolerance, readWidths } from './page_flags.js'
 const PAGE_ARGUMENTS = 'page <name, /path or @fixture> [--full] [--widths 375,1280] [--baseline | --compare] [--steps file.yml] [--as user] [--mask "a,b"] [--tolerance 0.001] [--ac id]';
 const PAGE_USAGE = `nune ${PAGE_ARGUMENTS}`;
 const PAGE_FLAGS_WITH_VALUE = ['widths', 'ac', 'steps', 'as', 'mask', 'tolerance'];
+
 const VERBS: Record<PageMode, string> = {
   check: 'Checked',
   baseline: 'Baseline saved',

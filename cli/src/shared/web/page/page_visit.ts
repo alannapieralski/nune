@@ -24,6 +24,7 @@ async function openPage(page: Page, url: string): Promise<Response | null> {
 
 async function waitUntilSettled(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready).catch(() => undefined);
+
   await page.waitForLoadState('networkidle', {
     timeout: NETWORK_IDLE_TIMEOUT_MS,
   }).catch(() => undefined);
@@ -38,9 +39,11 @@ async function waitForAnimations(page: Page): Promise<void> {
 
     const endingAnimations = document.getAnimations().filter((animation) => !isEndless(animation));
     const finished = endingAnimations.map((animation) => animation.finished.catch(() => undefined));
+
     const timeLimit = new Promise((done) => {
       setTimeout(done, timeoutMs);
     });
+
     await Promise.race([Promise.all(finished), timeLimit]);
   }, ANIMATION_TIMEOUT_MS);
 }
@@ -52,5 +55,9 @@ async function stopMotion(page: Page): Promise<void> {
 }
 
 export {
-  openPage, PAGE_TIMEOUT_MS, stopMotion, waitForAnimations, waitUntilSettled,
+  openPage,
+  PAGE_TIMEOUT_MS,
+  stopMotion,
+  waitForAnimations,
+  waitUntilSettled,
 };

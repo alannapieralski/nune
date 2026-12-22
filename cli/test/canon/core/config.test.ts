@@ -11,10 +11,12 @@ describe('matchProject', () => {
 
   it('finds the project whose roots hold the repository', () => {
     const repo = makeTempDir();
+
     const project = {
       name: 'mine',
       roots: ['/also-nowhere', repo],
     };
+
     expect(matchProject([elsewhere, project], repo)).toBe(project);
   });
 
@@ -23,6 +25,7 @@ describe('matchProject', () => {
       name: 'home',
       roots: [root],
     };
+
     expect(matchProject([project], homedir())).toBe(project);
   });
 

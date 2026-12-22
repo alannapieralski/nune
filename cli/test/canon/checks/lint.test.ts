@@ -41,6 +41,7 @@ describe('project rules', () => {
     const config = project({
       rules: [noComments],
     });
+
     expect(lint('const a = 1;\n\n  // why', {
       file: 'a.js',
       config,
@@ -54,6 +55,7 @@ describe('project rules', () => {
         message: '',
       }],
     });
+
     expect(() => rulesFor(config, DRUPAL_RULES)).toThrow(new ConfigError('Each entry in rules needs name, ext, pattern and message.'));
   });
 
@@ -64,6 +66,7 @@ describe('project rules', () => {
         pattern: '(',
       }],
     });
+
     expect(() => rulesFor(config, DRUPAL_RULES)).toThrow(/^Rule no-comments: Invalid regular expression/);
   });
 });

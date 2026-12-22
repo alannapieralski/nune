@@ -5,7 +5,7 @@ declare module 'pixelmatch' {
     options?: {
       threshold?: number;
       includeAA?: boolean;
-      alpha?: number
+      alpha?: number;
     },
   ): number;
 }

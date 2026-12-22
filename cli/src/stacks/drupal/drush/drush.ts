@@ -8,17 +8,18 @@ import { drupalConfig } from '../config_types.js';
 type CommandResult = {
   exitCode: number;
   stdout: Buffer;
-  stderr: string
+  stderr: string;
 };
 type DrushAnswer = {
   data: Record<string, unknown> | null;
-  error: string
+  error: string;
 };
 
 const TIMEOUT_MS = 600_000;
 const DRUSH_PATH = 'vendor/bin/drush';
 const WHITESPACE = /\s+/;
 const SITE_ALIAS = /^@[\w.-]+$/;
+
 const REFUSED_COMMANDS = new Set([
   'sql:create',
   'sql-create',
@@ -60,13 +61,16 @@ function containerCommand(project: Project): string[] {
 }
 
 function runInContainer(project: Project, args: string[], input = ''): CommandResult {
-  const [command = '', ...commandArgs] = [...containerCommand(project), ...args];
+  const fullCommand = [...containerCommand(project), ...args];
+  const [command = '', ...commandArgs] = fullCommand;
+
   const options = {
     cwd: project.repoRoot,
     input,
     timeout: TIMEOUT_MS,
     maxBuffer: MAX_OUTPUT_BYTES,
   };
+
   const result = spawnSync(command, commandArgs, options);
 
   if (result.error) {
@@ -124,5 +128,8 @@ function askDrush(project: Project, args: string[]): DrushAnswer {
 }
 
 export {
-  askDrush, assertSafeDrush, runDrush, runInContainer,
+  askDrush,
+  assertSafeDrush,
+  runDrush,
+  runInContainer,
 };

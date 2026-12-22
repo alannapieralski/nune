@@ -26,5 +26,9 @@ function runDir(project: string, ticket: string): string {
 }
 
 export {
-  projectFile, projectsDir, runDir, runsDir, stateFile,
+  projectFile,
+  projectsDir,
+  runDir,
+  runsDir,
+  stateFile,
 };

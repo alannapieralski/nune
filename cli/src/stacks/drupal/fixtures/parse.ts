@@ -6,7 +6,7 @@ type FixtureSpec = {
   name: string;
   type: string;
   bundle?: unknown;
-  fields: object
+  fields: object;
 };
 
 const FIXTURE_NAME = /^[\w-]+$/;
@@ -39,5 +39,6 @@ function parseFixtures(text: string): FixtureSpec[] {
 }
 
 export {
-  parseFixtures, type FixtureSpec,
+  parseFixtures,
+  type FixtureSpec,
 };

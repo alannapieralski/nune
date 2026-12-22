@@ -7,6 +7,7 @@ describe('parseFixtures', () => {
 slice: { type: paragraph, bundle: slice_text, fields: { field_title: A slice } }
 editor: { type: user, fields: { name: editor } }
 `;
+
     expect(parseFixtures(text)).toEqual([
       {
         name: 'slice',

@@ -6,12 +6,12 @@ import { TRAILING_SLASHES } from '../../../canon/core/text/text.js';
 
 type Target = {
   url: string;
-  label: string
+  label: string;
 };
 type TargetContext = {
   config: ProjectConfig;
   runDir: string;
-  site: WebSite
+  site: WebSite;
 };
 
 const FIXTURE_PREFIX = '@';
@@ -122,5 +122,8 @@ function targetSlug({ url, label }: Target): string {
 }
 
 export {
-  resolveTarget, slug, targetSlug, type Target,
+  resolveTarget,
+  slug,
+  targetSlug,
+  type Target,
 };

@@ -6,12 +6,12 @@ import { ConfigError } from '../../../canon/core/errors.js';
 type ConfigVersions = {
   before: string | null;
   after: string | null;
-  sync: string | null
+  sync: string | null;
 };
 type MergeTexts = {
   sync: string;
   before: string;
-  after: string
+  after: string;
 };
 
 const CONFLICT = Symbol('conflict');
@@ -20,6 +20,7 @@ const MAX_MERGE_CONFLICTS = 127;
 function writeScratchFiles(texts: string[], scratchDir: string): string[] {
   return texts.map((text, index) => {
     const path = join(scratchDir, `merge-${index}`);
+
     writeFileSync(path, text);
 
     return path;
@@ -28,6 +29,7 @@ function writeScratchFiles(texts: string[], scratchDir: string): string[] {
 
 function mergeChange({ sync, before, after }: MergeTexts, scratchDir: string): string | typeof CONFLICT {
   const paths = writeScratchFiles([sync, before, after], scratchDir);
+
   const merged = spawnSync('git', ['merge-file', '-p', ...paths], {
     encoding: 'utf8',
   });
@@ -71,5 +73,7 @@ function wantedInSync({ before, after, sync }: ConfigVersions, scratchDir: strin
 }
 
 export {
-  CONFLICT, wantedInSync, type ConfigVersions,
+  CONFLICT,
+  wantedInSync,
+  type ConfigVersions,
 };

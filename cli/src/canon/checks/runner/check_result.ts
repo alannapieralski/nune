@@ -13,9 +13,11 @@ type CheckResult = {
 type Outcome = Omit<CheckResult, 'name' | 'durationMs'>;
 type Changes = {
   files: string[];
-  added: AddedLines
+  added: AddedLines;
 };
 
 export {
-  type Changes, type CheckResult, type Outcome,
+  type Changes,
+  type CheckResult,
+  type Outcome,
 };

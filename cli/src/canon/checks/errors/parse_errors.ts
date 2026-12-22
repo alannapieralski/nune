@@ -5,7 +5,7 @@ type CheckError = {
   file: string;
   line: number;
   rule: string;
-  message: string
+  message: string;
 };
 
 const ERROR_LIMIT = 10;
@@ -62,5 +62,7 @@ function parseErrors(output: string, limit = ERROR_LIMIT): CheckError[] {
 }
 
 export {
-  ERROR_LIMIT, parseErrors, type CheckError,
+  ERROR_LIMIT,
+  parseErrors,
+  type CheckError,
 };

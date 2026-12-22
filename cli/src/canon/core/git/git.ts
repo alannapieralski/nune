@@ -80,5 +80,10 @@ function defaultBase(repoRoot: string): string {
 }
 
 export {
-  defaultBase, git, gitTopLevel, headCommit, isAncestor, mainRepoRoot,
+  defaultBase,
+  git,
+  gitTopLevel,
+  headCommit,
+  isAncestor,
+  mainRepoRoot,
 };

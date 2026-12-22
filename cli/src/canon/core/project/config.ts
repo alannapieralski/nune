@@ -108,5 +108,7 @@ function resolveProject(cwd: string): Project {
 }
 
 export {
-  allowsAnyCertificate, matchProject, resolveProject,
+  allowsAnyCertificate,
+  matchProject,
+  resolveProject,
 };

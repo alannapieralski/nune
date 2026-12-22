@@ -9,7 +9,7 @@ type Check = {
   name: string;
   ok: boolean;
   detail: string;
-  fix?: string
+  fix?: string;
 };
 
 function namesAndResults(checks: Check[]) {
@@ -35,9 +35,11 @@ const COMPOSER_LOCK = {
 
 describe('nune env', () => {
   let site: TestSite;
+
   beforeAll(async () => {
     site = await new TestSite().start();
   });
+
   afterAll(() => site.stop());
 
   function healthyProject() {
@@ -48,6 +50,7 @@ describe('nune env', () => {
 
   it('passes for a site that is ready', async () => {
     const { exitCode, report } = await healthyProject().nune('env');
+
     expect(exitCode).toBe(0);
     expect(report.summary).toBe('The local site is ready.');
     expect(namesAndResults(report.results)).toEqual([['site', true], ['drush', true], ['updates', true], ['config', true]]);
@@ -55,9 +58,11 @@ describe('nune env', () => {
 
   it('lists everything that is out of date, with the fix', async () => {
     const project = healthyProject();
+
     const drifted = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map((name) => [name, {
       state: 'Different',
     }]));
+
     project.drushAnswers({
       'updatedb:status': {
         stdout: '{"node_update_1":{}}',
@@ -69,8 +74,11 @@ describe('nune env', () => {
         stdout: '{"1":{"id":"main","indexed":2,"total":9},"2":{"id":"done","indexed":"9","total":"9"}}',
       },
     });
+
     const { exitCode, report } = await project.nune('env');
+
     expect(exitCode).toBe(1);
+
     expect(report.results.slice(2)).toEqual([
       {
         name: 'updates',
@@ -96,11 +104,13 @@ describe('nune env', () => {
         detail: '9 of 9 items indexed',
       },
     ]);
+
     expect(report.next).toBe('nune env --fix');
   });
 
   it('reports drush answers it cannot use', async () => {
     const project = healthyProject();
+
     project.drushAnswers({
       'updatedb:status': {
         exitCode: 1,
@@ -110,7 +120,9 @@ describe('nune env', () => {
         stdout: 'oops',
       },
     });
+
     const { report } = await project.nune('env');
+
     expect(report.results.slice(2)).toEqual([
       {
         name: 'updates',
@@ -127,13 +139,17 @@ describe('nune env', () => {
 
   it('exits 3 when Drupal does not boot', async () => {
     const project = healthyProject();
+
     project.drushAnswers({
       status: {
         exitCode: 1,
       },
     });
+
     const { exitCode, report } = await project.nune('env');
+
     expect(exitCode).toBe(3);
+
     expect(report.results.at(-1)).toMatchObject({
       name: 'drush',
       ok: false,
@@ -146,16 +162,20 @@ describe('nune env', () => {
       baseUrl: `${site.url}/clean`,
       container: 'no-such-command',
     }).nune('env');
+
     expect(exitCode).toBe(3);
     expect(report.results.at(-1).detail).toContain('no-such-command');
   });
 
   it('exits 3 when the site is down', async () => {
     const baseUrl = await unusedUrl();
+
     const { exitCode, report } = await new DrupalProject({
       baseUrl,
     }).nune('env');
+
     expect(exitCode).toBe(3);
+
     expect(report.results[0]).toEqual({
       name: 'site',
       ok: false,
@@ -173,13 +193,16 @@ describe('nune env', () => {
         summary: 'No baseUrl in the project config.',
       },
     });
+
     expect((await new TestProject({
       container: '',
       baseUrl: 'https://example.com',
     }).nune('env')).exitCode).toBe(4);
+
     const { exitCode, report } = await new TestProject({
       baseUrl: site.url,
     }).nune('env');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toMatch(/^No container in the project config/);
   });
@@ -187,6 +210,7 @@ describe('nune env', () => {
   describe('installed packages', () => {
     async function checkPackages(installed: object | null) {
       const project = healthyProject();
+
       project.write('composer.lock', JSON.stringify(COMPOSER_LOCK));
 
       if (installed) {
@@ -220,6 +244,7 @@ describe('nune env', () => {
           reference: 'old',
         },
       }];
+
       expect(await checkPackages({
         dev: true,
         packages,
@@ -237,18 +262,24 @@ describe('nune env', () => {
 
   describe('a site that answers with an error', () => {
     let brokenSite: Server;
+
     let answer = {
       status: 200,
       body: '',
     };
+
     let baseUrl = '';
+
     beforeAll(async () => {
       brokenSite = createServer((_request, response) => response.writeHead(answer.status).end(answer.body));
+
       await new Promise<void>((ready) => {
         brokenSite.listen(0, '127.0.0.1', ready);
       });
+
       baseUrl = `http://127.0.0.1:${(brokenSite.address() as AddressInfo).port}`;
     });
+
     afterAll(() => {
       brokenSite.close();
     });
@@ -261,10 +292,13 @@ describe('nune env', () => {
         status,
         body,
       };
+
       const { exitCode, report } = await new DrupalProject({
         baseUrl,
       }).nune('env');
+
       expect(exitCode).toBe(3);
+
       expect(report.results[0]).toMatchObject({
         ok: false,
         detail: `${baseUrl} ${detail}`,
@@ -276,9 +310,11 @@ describe('nune env', () => {
 
 describe('nune env --fix', () => {
   let site: TestSite;
+
   beforeAll(async () => {
     site = await new TestSite().start();
   });
+
   afterAll(() => site.stop());
 
   function repairs(project: DrupalProject) {
@@ -289,6 +325,7 @@ describe('nune env --fix', () => {
     const project = new DrupalProject({
       baseUrl: `${site.url}/clean`,
     });
+
     expect((await project.nune('env', '--fix')).exitCode).toBe(0);
     expect(repairs(project)).toEqual(['updatedb -y', 'config:import -y', 'cache:rebuild']);
   });
@@ -297,11 +334,13 @@ describe('nune env --fix', () => {
     const project = new DrupalProject({
       baseUrl: `${site.url}/clean`,
     });
+
     project.drushAnswers({
       'search-api:status': {
         stdout: '{"1":{"id":"main","indexed":9,"total":9}}',
       },
     });
+
     await project.nune('env', '--fix');
     expect(repairs(project)).toContain('search-api:index');
   });
@@ -310,13 +349,16 @@ describe('nune env --fix', () => {
     const project = new DrupalProject({
       baseUrl: `${site.url}/clean`,
     });
+
     project.drushAnswers({
       'config:import': {
         exitCode: 1,
         stderr: 'uuid mismatch',
       },
     });
+
     const { exitCode, report } = await project.nune('env', '--fix');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toBe('drush config:import -y failed: uuid mismatch');
     expect(repairs(project)).not.toContain('cache:rebuild');
@@ -326,6 +368,7 @@ describe('nune env --fix', () => {
     const project = new DrupalProject({
       baseUrl: site.url,
     });
+
     await project.nune('start', 'ABC-1');
     project.writeRun('ABC-1', 'config-before/a.yml', '');
     expect((await project.nune('env', '--fix')).exitCode).toBe(2);

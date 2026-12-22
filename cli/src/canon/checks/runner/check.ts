@@ -10,7 +10,7 @@ type CheckOptions = {
   isChangedOnly: boolean;
   only?: string[];
   base?: string;
-  houseRules: StackRules
+  houseRules: StackRules;
 };
 
 const HOUSE_RULES = 'house-rules';
@@ -86,6 +86,7 @@ async function runChecks(project: Project, options: CheckOptions): Promise<Check
 
   if (changes && rules.length > 0 && isWanted(HOUSE_RULES)) {
     const houseRuleChanges = changes;
+
     results.push(await timed(HOUSE_RULES, () => checkHouseRules(project.repoRoot, rules, houseRuleChanges)));
   }
 
@@ -99,5 +100,6 @@ async function runChecks(project: Project, options: CheckOptions): Promise<Check
 }
 
 export {
-  HOUSE_RULES, runChecks,
+  HOUSE_RULES,
+  runChecks,
 };

@@ -10,13 +10,13 @@ import { projectFile, projectsDir } from './paths.js';
 
 type Roots = {
   mainRoot: string;
-  topLevel: string
+  topLevel: string;
 };
 type InitRequest = {
   cwd: string;
   requestedName?: string;
   canOverwrite: boolean;
-  stack: Stack
+  stack: Stack;
 };
 
 const UNSAFE_NAME_CHARACTERS = /[^A-Za-z0-9._-]/g;
@@ -67,6 +67,7 @@ function writeStarterConfig({ cwd, requestedName, canOverwrite, stack }: InitReq
 
   const { type, stackLines } = detectType(topLevel, stack);
   const checks = detectChecks(topLevel);
+
   const content = renderConfig({
     file,
     name,
@@ -75,9 +76,11 @@ function writeStarterConfig({ cwd, requestedName, canOverwrite, stack }: InitReq
     checks,
     stackLines,
   });
+
   mkdirSync(projectsDir(), {
     recursive: true,
   });
+
   writeFileSync(file, content);
 
   return {

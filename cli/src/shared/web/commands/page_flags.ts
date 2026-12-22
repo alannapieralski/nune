@@ -88,5 +88,8 @@ function readSteps(flags: Flags, runDir: string): PageRequest['steps'] {
 }
 
 export {
-  readMode, readSteps, readTolerance, readWidths,
+  readMode,
+  readSteps,
+  readTolerance,
+  readWidths,
 };

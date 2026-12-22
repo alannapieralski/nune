@@ -55,5 +55,6 @@ function fixEnv(project: Project, runDir: string): void {
 }
 
 export {
-  checkEnv, fixEnv,
+  checkEnv,
+  fixEnv,
 };

@@ -126,5 +126,9 @@ function checkSearch(project: Project): EnvCheck[] {
 }
 
 export {
-  checkBoot, checkConfig, checkSearch, checkUpdates, searchIndexes,
+  checkBoot,
+  checkConfig,
+  checkSearch,
+  checkUpdates,
+  searchIndexes,
 };

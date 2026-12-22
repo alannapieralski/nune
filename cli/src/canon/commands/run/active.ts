@@ -5,6 +5,7 @@ const NO_ACTIVE_RUN = {
   active: false,
   ticket: null,
 };
+
 const NOT_SET_UP: CommandOutcome = {
   exitCode: EXIT.failed,
   summary: 'No project config matches this directory, so no run is active.',
@@ -36,5 +37,6 @@ function active({ run }: CommandInput): CommandOutcome {
 ;
 
 export {
-  active, NOT_SET_UP,
+  active,
+  NOT_SET_UP,
 };

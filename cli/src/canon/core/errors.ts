@@ -5,6 +5,7 @@ const EXIT = {
   unreachable: 3,
   refused: 4,
 } as const;
+
 type ExitCode = (typeof EXIT)[keyof typeof EXIT];
 
 function messageOf(error: unknown): string {
@@ -54,5 +55,13 @@ class GuardrailError extends ExpectedError {
 }
 
 export {
-  ConfigError, EXIT, ExpectedError, GuardrailError, messageOf, suggestFix, UnreachableError, UsageError, type ExitCode,
+  ConfigError,
+  EXIT,
+  ExpectedError,
+  GuardrailError,
+  messageOf,
+  suggestFix,
+  UnreachableError,
+  UsageError,
+  type ExitCode,
 };

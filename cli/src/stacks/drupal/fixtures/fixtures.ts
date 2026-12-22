@@ -39,7 +39,9 @@ function removeFixtures(project: Project, runDir: string): FixtureRemoval {
   const { read, error } = runScript(project, newestFirst, removeEntities);
   const removedIds = new Set(read('REMOVED').map(({ uuid }) => uuid));
   const left = records.filter(({ uuid }) => !removedIds.has(uuid));
+
   writeJsonFile(recordFile(runDir), left);
+
   let remainingError = '';
 
   if (left.length > 0) {
@@ -64,6 +66,18 @@ function failCreation(project: Project, runDir: string, error: string): never {
   throw new ConfigError(`Fixtures failed: ${error}. ${leftover}`);
 }
 
+function withUrls(created: FixtureRecord[], urls: {
+  name: string;
+  url: string;
+}[]): FixtureRecord[] {
+  const urlsByName = new Map(urls.map(({ name, url }) => [name, url]));
+
+  return created.map((record) => ({
+    ...record,
+    url: urlsByName.get(record.name) ?? null,
+  }));
+}
+
 /** Replaces the run's fixtures. When one fails, removes those already created. */
 function createFixtures(project: Project, runDir: string, specs: FixtureSpec[]): FixtureRecord[] {
   const previous = removeFixtures(project, runDir);
@@ -73,11 +87,8 @@ function createFixtures(project: Project, runDir: string, specs: FixtureSpec[]):
   }
 
   const { read, error } = runScript(project, specs, createEntities);
-  const urls = new Map(read('URL').map(({ name, url }) => [name, url]));
-  const records = read('CREATED').map((record) => ({
-    ...record,
-    url: urls.get(record.name) ?? null,
-  }));
+  const records = withUrls(read('CREATED'), read('URL'));
+
   writeJsonFile(recordFile(runDir), records);
 
   if (read('DONE').length === 1) {
@@ -88,5 +99,7 @@ function createFixtures(project: Project, runDir: string, specs: FixtureSpec[]):
 }
 
 export {
-  createFixtures, fixtureUrl, removeFixtures,
+  createFixtures,
+  fixtureUrl,
+  removeFixtures,
 };

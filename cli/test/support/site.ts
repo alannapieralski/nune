@@ -26,6 +26,7 @@ class TestSite {
     await new Promise<void>((ready) => {
       this.server.listen(0, '127.0.0.1', ready);
     });
+
     this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
 
     return this;
@@ -111,11 +112,13 @@ class TestSite {
 /** A URL on this machine that nothing listens to. */
 async function unusedUrl(): Promise<string> {
   const site = await new TestSite().start();
+
   site.stop();
 
   return site.url;
 }
 
 export {
-  TestSite, unusedUrl,
+  TestSite,
+  unusedUrl,
 };

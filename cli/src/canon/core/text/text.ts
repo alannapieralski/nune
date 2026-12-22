@@ -31,5 +31,8 @@ function firstLineOf(error: unknown): string {
 
 export {
   TRAILING_SLASHES,
-  firstLineOf, lastLineOf, lastLines, stripAnsi,
+  firstLineOf,
+  lastLineOf,
+  lastLines,
+  stripAnsi,
 };

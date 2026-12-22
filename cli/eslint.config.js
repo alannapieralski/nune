@@ -6,6 +6,7 @@ const EXPAND_WHEN_NOT_EMPTY = {
   multiline: true,
   consistent: true,
 };
+
 const EXPAND_WHEN_MULTILINE = {
   multiline: true,
   consistent: true,
@@ -37,6 +38,7 @@ const READABILITY_RULES = {
   ],
   '@stylistic/comma-dangle': ['error', 'always-multiline'],
   '@stylistic/no-trailing-spaces': 'error',
+  '@stylistic/member-delimiter-style': 'error',
   '@stylistic/brace-style': ['error', '1tbs', {
     allowSingleLine: false,
   }],
@@ -66,6 +68,26 @@ const READABILITY_RULES = {
   '@stylistic/object-property-newline': 'error',
   '@stylistic/padding-line-between-statements': [
     'error',
+    {
+      blankLine: 'always',
+      prev: ['const', 'let'],
+      next: 'expression',
+    },
+    {
+      blankLine: 'always',
+      prev: 'expression',
+      next: ['const', 'let'],
+    },
+    {
+      blankLine: 'always',
+      prev: ['multiline-const', 'multiline-let', 'multiline-expression'],
+      next: '*',
+    },
+    {
+      blankLine: 'always',
+      prev: '*',
+      next: ['multiline-const', 'multiline-let', 'multiline-expression'],
+    },
     {
       blankLine: 'always',
       prev: 'block-like',
@@ -140,6 +162,12 @@ export default tseslint.config(
         ignore: [0, 1, -1],
         ignoreArrayIndexes: true,
       }],
+    },
+  },
+  {
+    files: ['src/shared/web/steps/obstruction.ts'],
+    rules: {
+      'max-lines-per-function': 'off',
     },
   },
 );

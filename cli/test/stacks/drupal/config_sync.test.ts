@@ -7,7 +7,7 @@ import { makeTempDir } from '../../support/paths.js';
 type Versions = {
   before?: string;
   after?: string;
-  sync?: string
+  sync?: string;
 };
 
 const TWELVE_LINES = Array.from({
@@ -23,6 +23,7 @@ function configItem(versions: Versions) {
 
   for (const folder of ['before', 'after', 'sync'] as const) {
     mkdirSync(join(root, folder));
+
     const content = versions[folder];
 
     if (content !== undefined) {
@@ -61,6 +62,7 @@ describe('compareConfig', () => {
     const drift = withLines({
       1: 'drift: 1',
     });
+
     expect(configItem({
       before: drift,
       after: drift,
@@ -79,21 +81,25 @@ describe('compareConfig', () => {
       }),
       sync: withLines({}),
     });
+
     expect(item.compare()).toEqual([{
       name: 'x',
       ok: false,
       change: 'changed',
       state: 'not exported',
     }]);
+
     expect(item.write()).toEqual([{
       name: 'x',
       ok: true,
       change: 'changed',
       state: 'written',
     }]);
+
     expect(item.synced()).toBe(withLines({
       9: 'mine: 1',
     }));
+
     expect(item.compare()).toEqual([{
       name: 'x',
       ok: true,
@@ -112,12 +118,14 @@ describe('compareConfig', () => {
       }),
       sync: withLines({}),
     });
+
     expect(item.write()).toEqual([{
       name: 'x',
       ok: false,
       change: 'changed',
       state: 'conflict',
     }]);
+
     expect(item.synced()).toBe(withLines({}));
   });
 
@@ -126,12 +134,14 @@ describe('compareConfig', () => {
       before: 'a: 1\n',
       after: 'a: 2\n',
     });
+
     expect(item.write()).toEqual([{
       name: 'x',
       ok: false,
       change: 'changed',
       state: 'conflict',
     }]);
+
     expect(item.synced()).toBeNull();
   });
 
@@ -139,12 +149,14 @@ describe('compareConfig', () => {
     const item = configItem({
       after: 'a: 1\n',
     });
+
     expect(item.write()).toEqual([{
       name: 'x',
       ok: true,
       change: 'added',
       state: 'written',
     }]);
+
     expect(item.synced()).toBe('a: 1\n');
   });
 
@@ -165,18 +177,21 @@ describe('compareConfig', () => {
       before: 'a: 1\n',
       sync: 'a: 1\n',
     });
+
     expect(item.compare()).toEqual([{
       name: 'x',
       ok: false,
       change: 'deleted',
       state: 'not exported',
     }]);
+
     expect(item.write()).toEqual([{
       name: 'x',
       ok: true,
       change: 'deleted',
       state: 'written',
     }]);
+
     expect(item.synced()).toBeNull();
   });
 

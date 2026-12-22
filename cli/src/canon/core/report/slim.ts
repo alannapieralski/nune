@@ -2,6 +2,7 @@ import { isRecord } from '../data/record.js';
 
 const ERRORS_KEPT = 2;
 const PROBLEM_LISTS = new Set(['errors', 'axe', 'failedRequests', 'consoleErrors', 'pageErrors']);
+
 const SLIM = {
   withoutOutput: 1,
   withFewErrors: 2,
@@ -50,5 +51,6 @@ function slim(value: unknown, level: SlimLevel): unknown {
 }
 
 export {
-  slim, SLIM,
+  slim,
+  SLIM,
 };

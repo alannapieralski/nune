@@ -7,6 +7,7 @@ const NODE_FIXTURE = 'clean: { type: node, bundle: page, fields: { title: Clean 
 describe('a ticket run', () => {
   it('is active between start and stop', async () => {
     const project = new TestProject({});
+
     expect(await project.nune('active')).toMatchObject({
       exitCode: 1,
       report: {
@@ -19,6 +20,7 @@ describe('a ticket run', () => {
     });
 
     const started = await project.nune('start', 'ABC-1');
+
     expect(started).toMatchObject({
       exitCode: 0,
       report: {
@@ -29,6 +31,7 @@ describe('a ticket run', () => {
         },
       },
     });
+
     expect(await project.nune('active')).toMatchObject({
       exitCode: 0,
       report: {
@@ -41,6 +44,7 @@ describe('a ticket run', () => {
     });
 
     const stopped = await project.nune('stop');
+
     expect(stopped).toMatchObject({
       exitCode: 0,
       report: {
@@ -48,12 +52,15 @@ describe('a ticket run', () => {
         summary: 'Run stopped.',
       },
     });
+
     expect((await project.nune('active')).exitCode).toBe(1);
   });
 
   it('is not active in a repository without a config', async () => {
     const { exitCode, report } = await new TestProject().nune('active');
+
     expect(exitCode).toBe(1);
+
     expect(report).toMatchObject({
       project: null,
       results: {
@@ -61,6 +68,7 @@ describe('a ticket run', () => {
         ticket: null,
       },
     });
+
     expect(report.next).toBe('Run `nune init` to set up this repository.');
   });
 
@@ -75,6 +83,7 @@ describe('a ticket run', () => {
 
   it.each([[[]], [['../evil']], [['..']], [['a b']]])('needs a safe key, not %j', async (key) => {
     const { exitCode, report } = await new TestProject({}).nune('start', ...key);
+
     expect(exitCode).toBe(2);
     expect(report.summary).toMatch(/^Usage: nune start <KEY>/);
   });
@@ -87,6 +96,7 @@ describe('a ticket run', () => {
         },
       },
     });
+
     await project.nune('start', 'ABC-1');
     project.write('early.txt', '');
     project.commit('work');
@@ -103,12 +113,14 @@ describe('a ticket run', () => {
         },
       },
     });
+
     project.git('checkout', '-q', '-b', 'old');
     project.write('old.txt', '');
     project.commit('old work');
     await project.nune('start', 'ABC-1');
     project.git('checkout', '-q', 'main');
     await project.nune('start', 'ABC-1');
+
     expect((await project.nune('check', '--changed')).report.results[0]).toMatchObject({
       skipped: true,
     });
@@ -116,6 +128,7 @@ describe('a ticket run', () => {
 
   it('removes its fixtures when it stops', async () => {
     const project = new DrupalProject();
+
     await project.nune('start', 'ABC-1');
     project.writeRun('ABC-1', 'fixtures.yml', NODE_FIXTURE);
     await project.nune('seed');
@@ -124,6 +137,7 @@ describe('a ticket run', () => {
 
   it('keeps its fixtures with --keep-fixtures', async () => {
     const project = new DrupalProject();
+
     await project.nune('start', 'ABC-1');
     project.writeRun('ABC-1', 'fixtures.yml', NODE_FIXTURE);
     await project.nune('seed');
@@ -133,18 +147,24 @@ describe('a ticket run', () => {
 
   it('says which fixtures it could not remove', async () => {
     const project = new DrupalProject();
+
     await project.nune('start', 'ABC-1');
     project.writeRun('ABC-1', 'fixtures.yml', NODE_FIXTURE);
     await project.nune('seed');
+
     project.failFixtures({
       failRemove: 'locked',
     });
+
     const { exitCode, report } = await project.nune('stop');
+
     expect(exitCode).toBe(1);
     expect(report.summary).toBe('Run stopped, but 1 fixtures are still on the site: locked');
+
     expect(report.results).toMatchObject([{
       name: 'clean',
     }]);
+
     expect(report.next).toBe('Run `nune start ABC-1`, then `nune unseed`.');
     expect((await project.nune('active')).exitCode).toBe(1);
   });

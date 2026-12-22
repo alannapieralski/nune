@@ -73,9 +73,13 @@ function report(results: CheckResult[], isChangedOnly: boolean): CommandOutcome 
 
 async function check({ stack, project, run, flags }: CommandInput): Promise<CommandOutcome> {
   const only = listFlag(flags, 'only');
+
   assertKnown(only ?? [], project.config.checks ?? {});
+
   const isChangedOnly = flags.changed === true;
+
   assertCanRun(only ?? [], isChangedOnly);
+
   const results = await runChecks(project, {
     isChangedOnly,
     only,

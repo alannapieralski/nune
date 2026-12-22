@@ -3,11 +3,11 @@ import { UsageError } from './errors.js';
 type Flags = Record<string, string | boolean>;
 type ParsedArgs = {
   positional: string[];
-  flags: Flags
+  flags: Flags;
 };
 type Flag = {
   name: string;
-  value?: string
+  value?: string;
 };
 
 const FLAG_PREFIX = '--';
@@ -67,6 +67,7 @@ function parseArgs(commandLineArguments: string[], stackFlagsWithValue: string[]
     }
 
     const flag = splitFlag(argument);
+
     flags[flag.name] = readFlagValue(flag, remaining, flagsWithValue);
   }
 
@@ -100,5 +101,11 @@ function listFlag(flags: Flags, name: string): string[] | undefined {
 }
 
 export {
-  FLAG_PREFIX, listFlag, parseArgs, PRETTY_FLAG, textFlag, type Flags, type ParsedArgs,
+  FLAG_PREFIX,
+  listFlag,
+  parseArgs,
+  PRETTY_FLAG,
+  textFlag,
+  type Flags,
+  type ParsedArgs,
 };

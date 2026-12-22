@@ -7,7 +7,7 @@ import { TestProject } from './project.js';
 type DrushResponse = {
   stdout?: string;
   stderr?: string;
-  exitCode?: number
+  exitCode?: number;
 };
 
 const HEALTHY_SITE: Record<string, DrushResponse> = {
@@ -26,7 +26,9 @@ class DrupalProject extends TestProject {
       container: '',
       ...config,
     });
+
     const drush = this.write('vendor/bin/drush', `#!/bin/sh\nexec node ${FAKE_DRUSH} ${this.drushState} "$@"\n`);
+
     chmodSync(drush, 0o755);
     this.write('.gitignore', 'vendor\n');
     this.commit('drush');
@@ -39,23 +41,26 @@ class DrupalProject extends TestProject {
       ...this.responses,
       ...responses,
     };
+
     this.saveState('responses.json', this.responses);
   }
 
   failFixtures(failure: {
     failCreate?: string;
     failRemove?: string;
-    usedBy?: Record<string, string>
+    usedBy?: Record<string, string>;
   }): void {
     this.saveState('entities.json', failure);
   }
 
   setActiveConfig(files: Record<string, string>): void {
     const activeConfig = join(this.drushState, 'active-config');
+
     rmSync(activeConfig, {
       recursive: true,
       force: true,
     });
+
     mkdirSync(activeConfig, {
       recursive: true,
     });

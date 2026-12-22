@@ -7,7 +7,7 @@ import type { RunState } from './run/run.js';
 type ReportOwner = {
   project: string | null;
   ticket: string | null;
-  reportDir: string
+  reportDir: string;
 };
 type CommandInput = {
   stack: Stack;
@@ -27,5 +27,8 @@ type CommandOutcome = {
 type Command = (input: CommandInput) => CommandOutcome | Promise<CommandOutcome>;
 
 export {
-  type Command, type CommandInput, type CommandOutcome, type ReportOwner,
+  type Command,
+  type CommandInput,
+  type CommandOutcome,
+  type ReportOwner,
 };

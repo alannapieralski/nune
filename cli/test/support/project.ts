@@ -9,7 +9,7 @@ type NuneRun = {
   exitCode: number | null;
   stdout: string;
   stderr: string;
-  report: any
+  report: any;
 };
 
 const PROJECT_NAME = 'demo';
@@ -24,14 +24,18 @@ function runCli(args: string[], cwd: string, env: Record<string, string>): Promi
         ...env,
       },
     });
+
     let stdout = '';
     let stderr = '';
+
     child.stdout.on('data', (chunk) => {
       stdout += chunk;
     });
+
     child.stderr.on('data', (chunk) => {
       stderr += chunk;
     });
+
     child.on('close', (exitCode) => done({
       exitCode,
       stdout,
@@ -51,9 +55,11 @@ function parseReport(stdout: string): NuneRun['report'] {
 
 function writeFileIn(root: string, path: string, content: string): string {
   const file = join(root, path);
+
   mkdirSync(dirname(file), {
     recursive: true,
   });
+
   writeFileSync(file, content);
 
   return file;
@@ -120,5 +126,7 @@ class TestProject {
 }
 
 export {
-  type NuneRun, PROJECT_NAME, TestProject,
+  type NuneRun,
+  PROJECT_NAME,
+  TestProject,
 };

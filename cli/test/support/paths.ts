@@ -16,5 +16,8 @@ function makeTempDir() {
 }
 
 export {
-  CLI_ROOT, PAGE_FIXTURES, FAKE_DRUSH, makeTempDir,
+  CLI_ROOT,
+  PAGE_FIXTURES,
+  FAKE_DRUSH,
+  makeTempDir,
 };

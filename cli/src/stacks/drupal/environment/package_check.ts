@@ -9,16 +9,16 @@ type Package = {
   name: string;
   version: string;
   source?: {
-    reference?: string
-  }
+    reference?: string;
+  };
 };
 type LockFile = {
   packages: Package[];
-  'packages-dev'?: Package[]
+  'packages-dev'?: Package[];
 };
 type InstalledFile = {
   packages: Package[];
-  dev?: boolean
+  dev?: boolean;
 };
 
 const INSTALLED_FILE = 'vendor/composer/installed.json';

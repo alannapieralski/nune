@@ -21,11 +21,13 @@ function readInputFile(path: string, kind: string): string {
 }
 
 function failuresIn<Result extends {
-  ok: boolean
+  ok: boolean;
 }>(results: Result[]): Result[] {
   return results.filter(({ ok }) => !ok);
 }
 
 export {
-  failuresIn, readInputFile, requireRun,
+  failuresIn,
+  readInputFile,
+  requireRun,
 };

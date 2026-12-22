@@ -24,6 +24,7 @@ function readPackageJson(root: string): PackageJson | null {
 
 function guessJavaScriptType(root: string): JavaScriptProjectType {
   const packageJson = readPackageJson(root);
+
   const dependencies = {
     ...packageJson?.dependencies,
     ...packageJson?.devDependencies,
@@ -58,5 +59,6 @@ function detectChecks(root: string): Record<string, string> {
 }
 
 export {
-  detectChecks, guessJavaScriptType,
+  detectChecks,
+  guessJavaScriptType,
 };

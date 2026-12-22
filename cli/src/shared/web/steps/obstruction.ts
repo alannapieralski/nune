@@ -11,8 +11,8 @@ function findObstruction(element: Element): string | null {
     }
 
     const tag = found.tagName.toLowerCase();
-    const [firstClass] = found.getAttribute('class')?.trim()
-      .split(/\s+/) ?? [];
+    const classNames = found.getAttribute('class')?.trim() ?? '';
+    const [firstClass] = classNames.split(/\s+/);
 
     if (found.id) {
       return `${tag}#${found.id}`;
@@ -41,15 +41,23 @@ function findObstruction(element: Element): string | null {
     return `it is covered or clipped at ${position}; found ${describe(found)}`;
   }
 
-  const boxes = [...element.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
+  function probeBox(box: DOMRect): (string | null)[] {
+    return probePoints.map(([shareAcross, shareDown]) => {
+      const across = box.left + box.width * shareAcross;
+      const down = box.top + box.height * shareDown;
+
+      return probe(across, down);
+    });
+  }
+
+  const allBoxes = [...element.getClientRects()];
+  const boxes = allBoxes.filter((box) => box.width > 0 && box.height > 0);
 
   if (boxes.length === 0) {
     return 'it has no size';
   }
 
-  const obstructions = boxes.flatMap((box) => probePoints.map(([across, down]) => {
-    return probe(box.left + box.width * across, box.top + box.height * down);
-  }));
+  const obstructions = boxes.flatMap(probeBox);
 
   return obstructions.find(Boolean) ?? null;
 }

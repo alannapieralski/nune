@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { NodeResult, Result } from 'axe-core';
 import type { Page } from 'playwright-core';
 
 type AxeViolation = {
@@ -6,11 +7,11 @@ type AxeViolation = {
   impact: string;
   help: string;
   targets: string[];
-  count: number
+  count: number;
 };
 type AxeReport = {
   newViolations: AxeViolation[];
-  keys: string[]
+  keys: string[];
 };
 type SevereViolation = Omit<AxeViolation, 'count'>;
 
@@ -21,22 +22,35 @@ function keyOf(id: string, target: string): string {
   return `${id} ${target}`;
 }
 
+function isSevere({ impact }: Result): boolean {
+  return REPORTED_IMPACTS.includes(String(impact));
+}
+
+/** The CSS selector of an element, through any frames and shadow roots it is in. */
+function selectorOf(node: NodeResult): string {
+  const selectors = node.target.flat();
+
+  return selectors.join(' ');
+}
+
+function toViolation({ id, impact, help, nodes }: Result): SevereViolation {
+  return {
+    id,
+    impact: String(impact),
+    help,
+    targets: nodes.map(selectorOf),
+  };
+}
+
 async function findSevereViolations(page: Page): Promise<SevereViolation[]> {
-  const { violations } = await new AxeBuilder({
+  const builder = new AxeBuilder({
     page,
-  }).analyze();
-  const severe = violations.filter(({ impact }) => REPORTED_IMPACTS.includes(String(impact)));
-
-  return severe.map(({ id, impact, help, nodes }) => {
-    const targets = nodes.map((node) => node.target.flat().join(' '));
-
-    return {
-      id,
-      impact: String(impact),
-      help,
-      targets,
-    };
   });
+
+  const { violations } = await builder.analyze();
+  const severe = violations.filter(isSevere);
+
+  return severe.map(toViolation);
 }
 
 function withoutKnownTargets(violations: SevereViolation[], knownKeys: Set<string>): AxeViolation[] {
@@ -48,6 +62,7 @@ function withoutKnownTargets(violations: SevereViolation[], knownKeys: Set<strin
       targets,
     };
   });
+
   const stillPresent = remaining.filter(({ targets }) => targets.length > 0);
 
   return stillPresent.map((violation) => {
@@ -73,5 +88,6 @@ async function runAxe(page: Page, knownKeys: Set<string> = new Set()): Promise<A
 }
 
 export {
-  runAxe, type AxeViolation,
+  runAxe,
+  type AxeViolation,
 };

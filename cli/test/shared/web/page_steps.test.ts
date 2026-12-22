@@ -3,9 +3,11 @@ import { TestProject } from '../../support/project.js';
 import { TestSite } from '../../support/site.js';
 
 let site: TestSite;
+
 beforeAll(async () => {
   site = await new TestSite().start();
 });
+
 afterAll(() => site.stop());
 
 async function runSteps(page: string, steps: string) {
@@ -15,7 +17,9 @@ async function runSteps(page: string, steps: string) {
       default: [800],
     },
   });
+
   project.write('steps.yml', steps);
+
   const { exitCode, report } = await project.nune('page', page, '--steps', 'steps.yml');
 
   return {
@@ -35,10 +39,12 @@ describe('nune page --steps', () => {
 - expect: { selector: "#open", attr: { aria-expanded: "true", hidden: null }, focused: true }
 - expect: { selector: "#overlay .tall", visible: true, text: Results, reachable: true }
 `);
+
     expect(steps).toEqual({
       passed: 6,
       total: 6,
     });
+
     expect(exitCode).toBe(0);
     expect(report.results[0].screenshot).toMatch(/panel--steps-800\.png$/);
   });
@@ -64,6 +70,7 @@ describe('nune page --steps', () => {
 - expect: { selector: h1, css: { display: block } }
 - expect: { url: /controls }
 `);
+
     expect(steps).toEqual({
       passed: 18,
       total: 18,
@@ -84,8 +91,10 @@ describe('nune page --steps', () => {
         default: [800],
       },
     });
+
     await project.nune('start', 'ABC-1');
     project.writeRun('ABC-1', 'open.yml', '- click: "#open"');
+
     expect((await project.nune('page', '/panel', '--steps', 'open.yml')).report.results[0].steps).toEqual({
       passed: 1,
       total: 1,
@@ -96,12 +105,14 @@ describe('nune page --steps', () => {
     const project = new TestProject({
       baseUrl: site.url,
     });
+
     project.write('steps.yml', '- clik: a');
     expect((await project.nune('page', '/panel', '--steps', 'steps.yml')).exitCode).toBe(2);
   });
 
   it.concurrent('stops at a link that leaves the local site', async () => {
     const { steps } = await runSteps('/panel', '- click: "#away"\n- wait: 300\n- expect: { url: example.com }');
+
     expect(steps).toMatchObject({
       passed: 2,
       failed: {
@@ -112,6 +123,7 @@ describe('nune page --steps', () => {
 
   it.concurrent('puts the failed step in next', async () => {
     const { exitCode, report } = await runSteps('/panel', '- expect: { selector: h1, text: Other }');
+
     expect(exitCode).toBe(1);
     expect(report.next).toBe('Step 1 failed: h1 text is "Panel", expected "Other"');
   });
@@ -134,17 +146,20 @@ describe.concurrent('a failed expectation says why', () => {
     ['{ selector: h1, value: x }', /^locator\.inputValue: Error: Node is not an <input>/],
   ])('%s', async (expectation, reason) => {
     const { steps } = await runSteps('/controls', `- expect: ${expectation}`);
+
     expect(steps.failed.error).toMatch(reason);
   });
 
   it('even for a link that counts as visible but is clipped away', async () => {
     const { steps } = await runSteps('/panel', '- click: "#open"\n- expect: { selector: "#cta", visible: true }\n- expect: { selector: "#cta", reachable: true }');
+
     expect(steps).toMatchObject({
       passed: 2,
       failed: {
         step: 3,
       },
     });
+
     expect(steps.failed.error).toMatch(/^#cta is not reachable: it is covered or clipped at \(\d+, \d+\); found /);
   });
 });

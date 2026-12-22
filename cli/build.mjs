@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import { chmodSync } from 'node:fs';
+
 await build({
   entryPoints: ['src/cli.ts'],
   outfile: 'dist/nune.js',
@@ -15,4 +16,5 @@ await build({
     '.php': 'text',
   },
 });
+
 chmodSync('dist/nune.js', 0o755);

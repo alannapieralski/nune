@@ -4,12 +4,12 @@ import { headCommit, isAncestor } from '../git/git.js';
 
 type Stamp = {
   stage: string;
-  at: string
+  at: string;
 };
 type RunLog = {
   ticket: string;
   base?: string;
-  stamps: Stamp[]
+  stamps: Stamp[];
 };
 
 const STOPPED = 'stopped';
@@ -68,5 +68,11 @@ function unmarkedStages(runDir: string, stages: string[]): string[] {
 }
 
 export {
-  addStamp, readLog, startLog, STOPPED, unmarkedStages, type RunLog, type Stamp,
+  addStamp,
+  readLog,
+  startLog,
+  STOPPED,
+  unmarkedStages,
+  type RunLog,
+  type Stamp,
 };

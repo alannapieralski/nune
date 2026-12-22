@@ -22,7 +22,7 @@ function envelope(results: unknown): Envelope {
 function failedCheck(name: string, sizes: {
   output: number;
   errors: number;
-  message: number
+  message: number;
 }) {
   return {
     name,
@@ -41,6 +41,7 @@ function failedCheck(name: string, sizes: {
 
 function cap(results: unknown) {
   const text = capEnvelope(envelope(results), makeTempDir());
+
   expect(Buffer.byteLength(text)).toBeLessThanOrEqual(FOUR_KILOBYTES);
 
   return JSON.parse(text);
@@ -63,7 +64,9 @@ describe('capEnvelope', () => {
       errors: 1,
       message: 10,
     })];
+
     const { truncated, fullReport } = cap(results);
+
     expect(truncated).toBe(true);
     expect(existsSync(fullReport)).toBe(true);
     expect(JSON.parse(readFileSync(fullReport, 'utf8'))).toEqual(envelope(results));
@@ -75,6 +78,7 @@ describe('capEnvelope', () => {
       errors: 10,
       message: 10,
     })]).results;
+
     expect(check).not.toHaveProperty('output');
     expect(check.errors).toHaveLength(10);
   });
@@ -85,17 +89,20 @@ describe('capEnvelope', () => {
       errors: 10,
       message: 1000,
     })]).results;
+
     expect(check.errors).toHaveLength(2);
   });
 
   it('then drops the problem lists of a page but keeps every width', () => {
     const long = ['x'.repeat(5000)];
+
     const problems = {
       consoleErrors: long,
       pageErrors: long,
       failedRequests: long,
       axe: long,
     };
+
     const { results } = cap([{
       width: 375,
       ok: false,
@@ -105,6 +112,7 @@ describe('capEnvelope', () => {
       ok: false,
       ...problems,
     }]);
+
     expect(results).toEqual([{
       width: 375,
       ok: false,
@@ -116,11 +124,13 @@ describe('capEnvelope', () => {
 
   it('then drops the errors but keeps every check', () => {
     const names = ['lint', 'types', 'tests'];
+
     const { results } = cap(names.map((name) => failedCheck(name, {
       output: 0,
       errors: 2,
       message: 1500,
     })));
+
     expect(results).toEqual(names.map((name) => ({
       name,
       ok: false,
@@ -134,6 +144,7 @@ describe('capEnvelope', () => {
       name: `check-${index}`,
       ok: false,
     })));
+
     expect(results.length).toBeGreaterThan(50);
     expect(results.length).toBeLessThan(300);
     expect(results[0].name).toBe('check-0');

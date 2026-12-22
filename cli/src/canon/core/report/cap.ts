@@ -41,7 +41,9 @@ function saveFullReport(envelope: Envelope, reportDir: string): string {
   mkdirSync(reportDir, {
     recursive: true,
   });
+
   const path = join(reportDir, `report-${envelope.command}-${Date.now()}.json`);
+
   writeJsonFile(path, envelope);
 
   return path;
@@ -60,6 +62,7 @@ function shrink(envelope: Envelope): Envelope {
   }
 
   const slimmestResults = slim(envelope.results, SLIM.withoutProblems);
+
   const shortened = dropResults({
     ...envelope,
     results: slimmestResults,
@@ -85,6 +88,7 @@ function capEnvelope(envelope: Envelope, reportDir: string): string {
   }
 
   const fullReport = saveFullReport(envelope, reportDir);
+
   const shrunk = shrink({
     ...envelope,
     truncated: true,

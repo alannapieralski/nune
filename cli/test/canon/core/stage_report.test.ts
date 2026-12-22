@@ -25,6 +25,7 @@ describe('stageMinutes', () => {
         at: '2026-01-01T11:01:00Z',
       },
     ];
+
     expect([...stageMinutes(stamps)]).toEqual([['start', 5], ['implement', 11]]);
   });
 
@@ -33,6 +34,7 @@ describe('stageMinutes', () => {
       stage: 'review',
       at: '2026-01-01T09:00:00Z',
     }];
+
     expect([...stageMinutes(stamps, '2026-01-01T09:30:00Z')]).toEqual([['review', 30]]);
   });
 });

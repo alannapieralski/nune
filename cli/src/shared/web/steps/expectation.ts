@@ -12,11 +12,14 @@ function isExpectation(value: unknown): value is Expectation {
     return false;
   }
 
-  const isNamed = [value.selector, value.url].some((name) => typeof name === 'string' && name !== '');
+  const names = [value.selector, value.url];
+  const isNamed = names.some((name) => typeof name === 'string' && name !== '');
+
   const keys = Object.keys(value);
   const hasOnlySelector = keys.length === 1 && Boolean(value.selector);
+  const hasOnlyKnownKeys = keys.every((key) => EXPECTATIONS.includes(key));
 
-  return isNamed && !hasOnlySelector && keys.every((key) => EXPECTATIONS.includes(key));
+  return isNamed && !hasOnlySelector && hasOnlyKnownKeys;
 }
 
 function needsElement({ visible, focused, reachable, text, value, attr, css }: Expectation): boolean {
@@ -87,5 +90,7 @@ async function expectSoon(page: Page, expected: Expectation, timeoutMs: number):
 }
 
 export {
-  ELEMENT_EXPECTATIONS, expectSoon, isExpectation,
+  ELEMENT_EXPECTATIONS,
+  expectSoon,
+  isExpectation,
 };

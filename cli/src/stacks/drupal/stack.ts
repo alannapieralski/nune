@@ -13,6 +13,7 @@ import { isDrupal } from './setup/detect.js';
 import { starterConfig } from './setup/starter_config.js';
 
 const DRUPAL_SESSION_COOKIE = /^S?SESS/;
+
 const DRUPAL_SITE: WebSite = {
   createLoginLink,
   sessionCookie: DRUPAL_SESSION_COOKIE,

@@ -3,13 +3,13 @@ type CheckDefinition = {
   cwd?: string;
   timeout?: number;
   ext?: string[];
-  newLinesOnly?: boolean
+  newLinesOnly?: boolean;
 };
 type RuleDefinition = {
   name: string;
   ext: string[];
   pattern: string;
-  message: string
+  message: string;
 };
 type ProjectConfig = {
   name: string;
@@ -21,7 +21,7 @@ type ProjectConfig = {
   checks?: Record<string, CheckDefinition>;
   widths?: {
     default?: number[];
-    full?: number[]
+    full?: number[];
   };
   pages?: Record<string, string>;
   components?: Record<string, string[]>;
@@ -33,9 +33,12 @@ type ProjectConfig = {
 };
 type Project = {
   config: ProjectConfig;
-  repoRoot: string
+  repoRoot: string;
 };
 
 export {
-  type CheckDefinition, type Project, type ProjectConfig, type RuleDefinition,
+  type CheckDefinition,
+  type Project,
+  type ProjectConfig,
+  type RuleDefinition,
 };

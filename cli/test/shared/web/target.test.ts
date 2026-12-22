@@ -13,6 +13,7 @@ const config = {
     local: 'http://localhost:3000/x',
   },
 };
+
 const site = {
   createLoginLink: () => '',
   sessionCookie: /session/,
@@ -58,6 +59,7 @@ describe('resolveTarget', () => {
 
   it('refuses hosts that are not local', () => {
     expect(() => resolve('https://example.com/')).toThrow(GuardrailError);
+
     expect(() => resolve('home', {
       baseUrl: 'https://example.com',
     })).toThrow(/^Refused: example.com is not a local host/);
@@ -65,9 +67,11 @@ describe('resolveTarget', () => {
 
   it('lists the known pages when a name is unknown', () => {
     expect(() => resolve('nope')).toThrow(/^Unknown page "nope". Known pages: home, news, local\./);
+
     expect(() => resolve('nope', {
       pages: undefined,
     })).toThrow(/Known pages: none\./);
+
     expect(() => resolve('constructor')).toThrow(ConfigError);
   });
 
@@ -75,6 +79,7 @@ describe('resolveTarget', () => {
     expect(() => resolve('/about', {
       baseUrl: undefined,
     })).toThrow(/^No baseUrl in the project config/);
+
     expect(() => resolve('@clean')).toThrow('No fixture page "@clean". Run `nune seed` first.');
   });
 });

@@ -8,7 +8,7 @@ type StageTime = {
   stage: string;
   minutes: number;
   averageMinutes: number;
-  runs: number
+  runs: number;
 };
 
 const TENTHS_PER_UNIT = 10;
@@ -32,6 +32,7 @@ function stageMinutes(stamps: Stamp[], now = new Date().toISOString()): Map<stri
     const endedAt = stamps[index + 1]?.at ?? now;
     const minutes = (Date.parse(endedAt) - Date.parse(at)) / MS_PER_MINUTE;
     const minutesSoFar = totals.get(stage) ?? 0;
+
     totals.set(stage, minutesSoFar + minutes);
   }
 
@@ -80,5 +81,8 @@ function stageReport(project: string, runDir: string): StageTime[] {
 }
 
 export {
-  stageMinutes, stageReport, sum, type StageTime,
+  stageMinutes,
+  stageReport,
+  sum,
+  type StageTime,
 };

@@ -18,8 +18,10 @@ describe('nune check', () => {
         },
       },
     }).nune('check');
+
     expect(exitCode).toBe(0);
     expect(report.summary).toBe('2 checks passed.');
+
     expect(report.results[0]).toMatchObject({
       name: 'lint',
       ok: true,
@@ -38,11 +40,14 @@ describe('nune check', () => {
         cmd: 'true',
       },
     };
+
     const { exitCode, report } = await new TestProject({
       checks,
     }).nune('check');
+
     expect(exitCode).toBe(1);
     expect(report.summary).toBe('1 of 2 checks failed: types.');
+
     expect(report.results[0]).toMatchObject({
       ok: false,
       exitCode: 3,
@@ -64,7 +69,9 @@ describe('nune check', () => {
         },
       },
     }).nune('check');
+
     expect(exitCode).toBe(1);
+
     expect(report.results[0]).toMatchObject({
       ok: false,
       exitCode: null,
@@ -74,6 +81,7 @@ describe('nune check', () => {
 
   it('keeps the end of very long output', async () => {
     const cmd = 'node -e \'process.stdout.write("x\\n".repeat(300000) + "the end")\'';
+
     expect((await new TestProject({
       checks: {
         noisy: {
@@ -105,9 +113,11 @@ describe('nune check', () => {
         },
       },
     });
+
     const { report } = await project.nune('check', '--only', 'a, c');
+
     expect(report.results.map((check: {
-      name: string
+      name: string;
     }) => check.name)).toEqual(['a', 'c']);
   });
 
@@ -119,6 +129,7 @@ describe('nune check', () => {
         },
       },
     }).nune('check', '--only', 'nope');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toBe('Unknown check "nope". Configured: a.');
   });
@@ -129,6 +140,7 @@ describe('nune check', () => {
         list: listFiles,
       },
     });
+
     project.write('app/a.txt', '');
     project.write('app/b.txt', '');
     project.commit('app');
@@ -139,7 +151,9 @@ describe('nune check', () => {
     const project = new TestProject({
       type: 'drupal',
     });
+
     const { exitCode, report } = await project.nune('check', '--only', 'house-rules');
+
     expect(exitCode).toBe(2);
     expect(report.summary).toBe('house-rules only checks new lines. Run `nune check --changed --only house-rules`.');
   });
@@ -152,7 +166,9 @@ describe('nune check', () => {
         },
       },
     });
+
     const { report } = await project.nune('check', '--changed');
+
     expect(report.next).toBe('Fix broken, then rerun `nune check --changed --only broken`.');
   });
 });
@@ -164,6 +180,7 @@ describe('nune check --changed', () => {
         list: listFiles,
       },
     });
+
     project.write('app/old.txt', '');
     project.commit('app');
     project.write("app/it's new.txt", '');
@@ -180,9 +197,13 @@ describe('nune check --changed', () => {
         },
       },
     });
+
     project.write('app/style.css', '');
+
     const { exitCode, report } = await project.nune('check', '--changed');
+
     expect(exitCode).toBe(0);
+
     expect(report.results[0]).toMatchObject({
       ok: true,
       skipped: true,
@@ -199,6 +220,7 @@ describe('nune check --changed', () => {
       },
       exclude: ['recipes/'],
     });
+
     project.write('.env', 'KEY=1');
     project.write('dump.sql', '');
     project.write('recipes/a.txt', '');
@@ -217,6 +239,7 @@ describe('nune check --changed', () => {
           },
         },
       });
+
       project.write('src/a.php', 'old\n');
       project.commit('old code');
       project.write('src/a.php', 'old\nnew\n');
@@ -227,7 +250,9 @@ describe('nune check --changed', () => {
     it('fails only for problems on new lines', async () => {
       const project = projectWithOldProblem("printf '/container/src/a.php:1:1: error - old\\n/container/src/a.php:2:1: error - new\\n'; exit 1");
       const { exitCode, report } = await project.nune('check', '--changed');
+
       expect(exitCode).toBe(1);
+
       expect(report.results[0]).toMatchObject({
         output: '1 on new lines, 1 already there',
         errors: [{
@@ -241,7 +266,9 @@ describe('nune check --changed', () => {
     it('passes when every problem was already there', async () => {
       const project = projectWithOldProblem("echo 'src/a.php:1:1: error - old'; exit 1");
       const { exitCode, report } = await project.nune('check', '--changed');
+
       expect(exitCode).toBe(0);
+
       expect(report.results[0]).toMatchObject({
         ok: true,
         exitCode: 1,
@@ -251,7 +278,9 @@ describe('nune check --changed', () => {
 
     it('fails when the output holds no error it can read', async () => {
       const { exitCode, report } = await projectWithOldProblem('echo crashed; exit 255').nune('check', '--changed');
+
       expect(exitCode).toBe(1);
+
       expect(report.results[0]).toMatchObject({
         exitCode: 255,
         output: 'crashed',
@@ -266,12 +295,16 @@ describe('nune check --changed', () => {
       const project = new TestProject({
         type: 'drupal',
       });
+
       project.write('src/a.twig', debugFile);
       project.commit('old code');
       project.write('src/a.twig', `${debugFile}{{ dump(b) }}\n`);
       project.write('vendor/b.twig', debugFile);
+
       const { exitCode, report } = await project.nune('check', '--changed');
+
       expect(exitCode).toBe(1);
+
       expect(report.results).toMatchObject([{
         name: 'house-rules',
         ok: false,
@@ -287,6 +320,7 @@ describe('nune check --changed', () => {
       const { report } = await new TestProject({
         type: 'drupal',
       }).nune('check', '--changed', '--only', 'house-rules');
+
       expect(report.results).toMatchObject([{
         name: 'house-rules',
         ok: true,
@@ -303,6 +337,7 @@ describe('nune check --changed', () => {
           },
         },
       });
+
       project.write('a.twig', debugFile);
       expect((await project.nune('check')).exitCode).toBe(0);
       expect((await project.nune('check', '--changed', '--only', 'a')).exitCode).toBe(0);

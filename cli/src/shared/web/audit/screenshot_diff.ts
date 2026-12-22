@@ -2,6 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
+type Size = {
+  width: number;
+  height: number;
+};
+
 const COLOUR_THRESHOLD = 0.1;
 const FULL = 255;
 const NONE = 0;
@@ -11,16 +16,21 @@ function readPng(path: string): PNG {
   return PNG.sync.read(readFileSync(path));
 }
 
+/** The size that holds both images. */
+function sharedSize(first: PNG, second: PNG): Size {
+  return {
+    width: Math.max(first.width, second.width),
+    height: Math.max(first.height, second.height),
+  };
+}
+
 /** Extends an image with the padding colour, so the added part counts as changed. */
-function padTo(image: PNG, width: number, height: number): PNG {
-  if (image.width === width && image.height === height) {
+function padTo(image: PNG, size: Size): PNG {
+  if (image.width === size.width && image.height === size.height) {
     return image;
   }
 
-  const padded = new PNG({
-    width,
-    height,
-  });
+  const padded = new PNG(size);
 
   for (let offset = 0; offset < padded.data.length; offset += PADDING_COLOUR.length) {
     padded.data.set(PADDING_COLOUR, offset);
@@ -35,21 +45,21 @@ function padTo(image: PNG, width: number, height: number): PNG {
 function diffScreenshots(baselinePath: string, screenshotPath: string, diffPath: string): number {
   const baseline = readPng(baselinePath);
   const screenshot = readPng(screenshotPath);
-  const width = Math.max(baseline.width, screenshot.width);
-  const height = Math.max(baseline.height, screenshot.height);
-  const diff = new PNG({
-    width,
-    height,
-  });
-  const baselineData = padTo(baseline, width, height).data;
-  const screenshotData = padTo(screenshot, width, height).data;
-  const options = {
+
+  const size = sharedSize(baseline, screenshot);
+  const paddedBaseline = padTo(baseline, size);
+  const paddedScreenshot = padTo(screenshot, size);
+  const diff = new PNG(size);
+
+  const changedPixels = pixelmatch(paddedBaseline.data, paddedScreenshot.data, diff.data, size.width, size.height, {
     threshold: COLOUR_THRESHOLD,
-  };
-  const changedPixels = pixelmatch(baselineData, screenshotData, diff.data, width, height, options);
+  });
+
   writeFileSync(diffPath, PNG.sync.write(diff));
 
-  return changedPixels / (width * height);
+  const totalPixels = size.width * size.height;
+
+  return changedPixels / totalPixels;
 }
 
 export {

@@ -6,5 +6,7 @@ function isViewportSide(side: unknown): boolean {
 }
 
 export {
-  isViewportSide, MAX_SIDE, MIN_SIDE,
+  isViewportSide,
+  MAX_SIDE,
+  MIN_SIDE,
 };

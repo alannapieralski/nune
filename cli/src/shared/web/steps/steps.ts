@@ -9,7 +9,7 @@ import { STEP_PARSERS, STEP_TIMEOUT_MS, type RunStep } from './parsers.js';
 type Step = {
   action: string;
   description: string;
-  run: RunStep
+  run: RunStep;
 };
 type StepOutcome = {
   passed: number;
@@ -17,8 +17,8 @@ type StepOutcome = {
   failed?: {
     step: number;
     action: string;
-    error: string
-  }
+    error: string;
+  };
 };
 
 const DESCRIPTION_LENGTH = 150;
@@ -72,6 +72,7 @@ function parseSteps(text: string): Step[] {
 /** Runs the steps in order and stops at the first that fails. */
 async function runSteps(page: Page, steps: Step[]): Promise<StepOutcome> {
   page.setDefaultTimeout(STEP_TIMEOUT_MS);
+
   const total = steps.length;
 
   for (const [index, step] of steps.entries()) {
@@ -79,6 +80,7 @@ async function runSteps(page: Page, steps: Step[]): Promise<StepOutcome> {
       await step.run(page);
     } catch (error) {
       const message = firstLineOf(error).slice(0, STEP_ERROR_LENGTH);
+
       const failed = {
         step: index + 1,
         action: step.description,
@@ -100,5 +102,8 @@ async function runSteps(page: Page, steps: Step[]): Promise<StepOutcome> {
 }
 
 export {
-  parseSteps, runSteps, type Step, type StepOutcome,
+  parseSteps,
+  runSteps,
+  type Step,
+  type StepOutcome,
 };

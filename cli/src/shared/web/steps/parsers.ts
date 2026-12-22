@@ -115,5 +115,7 @@ const STEP_PARSERS = new Map<string, StepParser>([
 ]);
 
 export {
-  STEP_PARSERS, STEP_TIMEOUT_MS, type RunStep,
+  STEP_PARSERS,
+  STEP_TIMEOUT_MS,
+  type RunStep,
 };

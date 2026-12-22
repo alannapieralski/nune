@@ -24,5 +24,7 @@ function writeJsonFile(path: string, content: unknown): void {
 }
 
 export {
-  readJsonFile, readTextOrNull, writeJsonFile,
+  readJsonFile,
+  readTextOrNull,
+  writeJsonFile,
 };

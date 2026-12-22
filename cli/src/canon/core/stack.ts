@@ -5,23 +5,23 @@ type HouseRule = {
   name: string;
   ext: string[];
   message: string;
-  find: (text: string) => number[]
+  find: (text: string) => number[];
 };
 type FixtureRecord = {
   name: string;
   type: string;
   id: string;
   uuid: string;
-  url: string | null
+  url: string | null;
 };
 type FixtureRemoval = {
   removed: number;
   left: FixtureRecord[];
-  error: string
+  error: string;
 };
 type StarterConfig = {
   settingLines: string[];
-  checkLines: string[]
+  checkLines: string[];
 };
 
 type Stack = {
@@ -43,5 +43,10 @@ const NOTHING_REMOVED: FixtureRemoval = {
 };
 
 export {
-  NOTHING_REMOVED, type FixtureRecord, type FixtureRemoval, type HouseRule, type Stack, type StarterConfig,
+  NOTHING_REMOVED,
+  type FixtureRecord,
+  type FixtureRemoval,
+  type HouseRule,
+  type Stack,
+  type StarterConfig,
 };
