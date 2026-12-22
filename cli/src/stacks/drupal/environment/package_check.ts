@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Project } from '../../../canon/core/project/config_types.js';
 import { lastLineOf } from '../../../canon/core/text/text.js';
 import { runInContainer } from '../drush/drush.js';
-import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
+import { COMPOSER_INSTALL_FIX, failedCheck, passedCheck, type EnvCheck } from './env_check.js';
 
 type Package = {
   name: string;
@@ -42,12 +42,7 @@ function wantedPackages(lock: LockFile, installed: InstalledFile): Package[] {
 }
 
 function failure(detail: string): EnvCheck {
-  return {
-    name: 'packages',
-    ok: false,
-    detail,
-    fix: `Run ${COMPOSER_INSTALL_FIX}, then drush cr`,
-  };
+  return failedCheck('packages', detail, `Run ${COMPOSER_INSTALL_FIX}, then drush cr`);
 }
 
 function comparePackages(lock: LockFile, installed: InstalledFile): EnvCheck {
@@ -56,11 +51,7 @@ function comparePackages(lock: LockFile, installed: InstalledFile): EnvCheck {
   const different = wanted.filter((entry) => installedVersions.get(entry.name) !== exactVersion(entry));
 
   if (different.length === 0) {
-    return {
-      name: 'packages',
-      ok: true,
-      detail: `${wanted.length} packages match composer.lock`,
-    };
+    return passedCheck('packages', `${wanted.length} packages match composer.lock`);
   }
 
   const examples = different.slice(0, EXAMPLES_SHOWN).map((entry) => {

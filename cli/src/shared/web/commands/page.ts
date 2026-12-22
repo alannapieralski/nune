@@ -49,7 +49,8 @@ function summarise(results: WidthResult[], { mode, target }: PageRequest, criter
 
 function suggestNext(results: WidthResult[], mode: PageMode): string {
   const failed = failuresIn(results);
-  const failedStep = failed.find(({ steps }) => steps?.failed)?.steps?.failed;
+  const stepFailures = failed.map(({ steps }) => steps?.failed);
+  const failedStep = stepFailures.find((failure) => failure !== undefined);
 
   if (failedStep) {
     return `Step ${failedStep.step} failed: ${failedStep.error}`;

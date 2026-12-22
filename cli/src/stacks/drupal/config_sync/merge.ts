@@ -57,11 +57,11 @@ function wantedInSync({ before, after, sync }: ConfigVersions, scratchDir: strin
     return after;
   }
 
-  if (sync === null) {
-    if (before === null) {
-      return after;
-    }
+  if (sync === null && before === null) {
+    return after;
+  }
 
+  if (sync === null) {
     return CONFLICT;
   }
 

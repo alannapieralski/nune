@@ -80,12 +80,15 @@ async function expectSoon(page: Page, expected: Expectation, timeoutMs: number):
     return findMismatch(page, expected).catch(firstLineOf);
   }
 
-  for (let mismatch = await readMismatch(); mismatch; mismatch = await readMismatch()) {
+  let mismatch = await readMismatch();
+
+  while (mismatch) {
     if (Date.now() > deadline) {
       throw new Error(mismatch);
     }
 
     await page.waitForTimeout(POLL_INTERVAL_MS);
+    mismatch = await readMismatch();
   }
 }
 

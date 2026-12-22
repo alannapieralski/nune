@@ -33,19 +33,17 @@ function invalidStep(item: unknown, index: number): UsageError {
 }
 
 function parseStep(item: unknown, index: number): Step {
-  let entries: [string, unknown][] = [];
-
-  if (isRecord(item)) {
-    entries = Object.entries(item);
-  }
-
-  const [entry, ...otherEntries] = entries;
-  const [action = '', value] = entry ?? [];
-
-  if (otherEntries.length > 0) {
+  if (!isRecord(item)) {
     throw invalidStep(item, index);
   }
 
+  const [entry, ...otherEntries] = Object.entries(item);
+
+  if (!entry || otherEntries.length > 0) {
+    throw invalidStep(item, index);
+  }
+
+  const [action, value] = entry;
   const run = STEP_PARSERS.get(action)?.(value);
 
   if (!run) {

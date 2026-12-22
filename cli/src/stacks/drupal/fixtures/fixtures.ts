@@ -9,6 +9,11 @@ import type { FixtureSpec } from './parse.js';
 import removeEntities from './remove_entities.php';
 import { runScript } from './script.js';
 
+type FixtureUrl = {
+  name: string;
+  url: string;
+};
+
 function recordFile(runDir: string): string {
   return join(runDir, 'fixtures.json');
 }
@@ -36,8 +41,8 @@ function removeFixtures(project: Project, runDir: string): FixtureRemoval {
   }
 
   const newestFirst = [...records].reverse();
-  const { read, error } = runScript(project, newestFirst, removeEntities);
-  const removedIds = new Set(read('REMOVED').map(({ uuid }) => uuid));
+  const { readMessages, error } = runScript(project, newestFirst, removeEntities);
+  const removedIds = new Set(readMessages('REMOVED').map(({ uuid }) => uuid));
   const left = records.filter(({ uuid }) => !removedIds.has(uuid));
 
   writeJsonFile(recordFile(runDir), left);
@@ -55,7 +60,7 @@ function removeFixtures(project: Project, runDir: string): FixtureRemoval {
   };
 }
 
-function failCreation(project: Project, runDir: string, error: string): never {
+function removeAndFail(project: Project, runDir: string, error: string): never {
   const { left } = removeFixtures(project, runDir);
   let leftover = 'Nothing was left behind.';
 
@@ -66,10 +71,7 @@ function failCreation(project: Project, runDir: string, error: string): never {
   throw new ConfigError(`Fixtures failed: ${error}. ${leftover}`);
 }
 
-function withUrls(created: FixtureRecord[], urls: {
-  name: string;
-  url: string;
-}[]): FixtureRecord[] {
+function withUrls(created: FixtureRecord[], urls: FixtureUrl[]): FixtureRecord[] {
   const urlsByName = new Map(urls.map(({ name, url }) => [name, url]));
 
   return created.map((record) => ({
@@ -86,16 +88,16 @@ function createFixtures(project: Project, runDir: string, specs: FixtureSpec[]):
     throw new ConfigError(`Could not remove the previous fixtures: ${previous.error}`);
   }
 
-  const { read, error } = runScript(project, specs, createEntities);
-  const records = withUrls(read('CREATED'), read('URL'));
+  const { readMessages, error } = runScript(project, specs, createEntities);
+  const records = withUrls(readMessages('CREATED'), readMessages('URL'));
 
   writeJsonFile(recordFile(runDir), records);
 
-  if (read('DONE').length === 1) {
+  if (readMessages('DONE').length === 1) {
     return records;
   }
 
-  return failCreation(project, runDir, error);
+  return removeAndFail(project, runDir, error);
 }
 
 export {

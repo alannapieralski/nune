@@ -4,8 +4,31 @@ import { messageOf, UnreachableError } from '../../../canon/core/errors.js';
 const PAGE_TIMEOUT_MS = 60_000;
 const NETWORK_IDLE_TIMEOUT_MS = 5000;
 const ANIMATION_TIMEOUT_MS = 2000;
-const NO_MOTION_CSS = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
-const SITE_DOWN_ERRORS = /ERR_CONNECTION_REFUSED|ECONNREFUSED|ERR_NAME_NOT_RESOLVED|ERR_ADDRESS_UNREACHABLE|ERR_CONNECTION_RESET|ERR_CONNECTION_TIMED_OUT|ENOTFOUND/;
+
+const NO_MOTION_CSS = `
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    caret-color: transparent !important;
+    scroll-behavior: auto !important;
+  }
+`;
+
+const SITE_DOWN_ERRORS = [
+  'ERR_CONNECTION_REFUSED',
+  'ECONNREFUSED',
+  'ERR_NAME_NOT_RESOLVED',
+  'ERR_ADDRESS_UNREACHABLE',
+  'ERR_CONNECTION_RESET',
+  'ERR_CONNECTION_TIMED_OUT',
+  'ENOTFOUND',
+];
+
+function isSiteDown(error: unknown): boolean {
+  const message = messageOf(error);
+
+  return SITE_DOWN_ERRORS.some((code) => message.includes(code));
+}
 
 async function openPage(page: Page, url: string): Promise<Response | null> {
   try {
@@ -14,7 +37,7 @@ async function openPage(page: Page, url: string): Promise<Response | null> {
       timeout: PAGE_TIMEOUT_MS,
     });
   } catch (error) {
-    if (!SITE_DOWN_ERRORS.test(messageOf(error))) {
+    if (!isSiteDown(error)) {
       throw error;
     }
 

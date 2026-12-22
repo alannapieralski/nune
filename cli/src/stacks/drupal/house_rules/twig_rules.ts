@@ -4,7 +4,8 @@ import type { HouseRule } from '../../../canon/core/stack.js';
 const TWIG_INCLUDE = /\{%-?\s*(?:include|embed)\b[\s\S]*?%\}/g;
 const ENDS_WITH_ONLY = /\bonly\s*-?%\}$/;
 const TWIG_TAG = /\{[{%][\s\S]*?[%}]\}/g;
-const NESTED_TERNARY = /\?[^,?[\]]*:[^,?[\]]*\?|\?[^,?:[\]]*\([^,?()]*\?/;
+const CHAINED_TERNARY = /\?[^,?[\]]*:[^,?[\]]*\?/;
+const TERNARY_IN_BRACKETS = /\?[^,?:[\]]*\([^,?()]*\?/;
 const QUOTED_STRING = /'[^']*'|"[^"]*"/g;
 const NULL_COALESCE_OR_SHORT_TERNARY = /\?\?|\?:/g;
 const RAW_FIELD_VALUE = /\{\{-?\s*[\w.]+\.field_\w+(?:\.\w+)*\.value\s*(?:\|[^}]*)?\}\}/g;
@@ -27,9 +28,15 @@ function findIncludesWithoutOnly(text: string): number[] {
   return withoutOnly.map((match) => match.index);
 }
 
+function hasNestedTernary(tag: string): boolean {
+  const code = blankNonTernaries(tag);
+
+  return CHAINED_TERNARY.test(code) || TERNARY_IN_BRACKETS.test(code);
+}
+
 function findNestedTernaries(text: string): number[] {
   const tags = [...text.matchAll(TWIG_TAG)];
-  const nested = tags.filter(([tag]) => NESTED_TERNARY.test(blankNonTernaries(tag)));
+  const nested = tags.filter(([tag]) => hasNestedTernary(tag));
 
   return nested.map((match) => match.index);
 }

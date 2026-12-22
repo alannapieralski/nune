@@ -7,6 +7,7 @@ import { TRAILING_SLASHES } from '../../../canon/core/text/text.js';
 type Target = {
   url: string;
   label: string;
+  fileName: string;
 };
 type TargetContext = {
   config: ProjectConfig;
@@ -38,7 +39,7 @@ function siteUrl(config: ProjectConfig, path: string): string {
   return config.baseUrl.replace(TRAILING_SLASHES, '') + rootedPath;
 }
 
-function fixturePath(target: string, { runDir, site }: TargetContext): string {
+function fixtureLink(target: string, { runDir, site }: TargetContext): string {
   const name = target.slice(FIXTURE_PREFIX.length);
   const url = site.fixtureUrl(runDir, name);
 
@@ -55,37 +56,38 @@ function unknownPage(target: string, knownNames: string[]): ConfigError {
   return new ConfigError(`Unknown page "${target}". Known pages: ${knownPages}. Use a path starting with / or a full URL.`);
 }
 
+/** A target named in files and reports by the name it was asked for. */
+function namedTarget(name: string, url: string): Target {
+  return {
+    url,
+    label: name,
+    fileName: slug(name),
+  };
+}
+
 function findTarget(target: string, context: TargetContext): Target {
   const { config } = context;
   const pages = new Map(Object.entries(config.pages ?? {}));
   const page = pages.get(target);
 
   if (page !== undefined) {
-    return {
-      url: siteUrl(config, page),
-      label: target,
-    };
+    return namedTarget(target, siteUrl(config, page));
   }
 
   if (isHttpUrl(target)) {
     return {
       url: target,
       label: 'url',
+      fileName: slug(target),
     };
   }
 
   if (target.startsWith(FIXTURE_PREFIX)) {
-    return {
-      url: siteUrl(config, fixturePath(target, context)),
-      label: target,
-    };
+    return namedTarget(target, siteUrl(config, fixtureLink(target, context)));
   }
 
   if (target.startsWith('/')) {
-    return {
-      url: siteUrl(config, target),
-      label: target,
-    };
+    return namedTarget(target, siteUrl(config, target));
   }
 
   throw unknownPage(target, [...pages.keys()]);
@@ -113,17 +115,8 @@ function slug(text: string): string {
   return safeText.slice(0, SLUG_LENGTH) || 'page';
 }
 
-function targetSlug({ url, label }: Target): string {
-  if (label === 'url') {
-    return slug(url);
-  }
-
-  return slug(label);
-}
-
 export {
   resolveTarget,
   slug,
-  targetSlug,
   type Target,
 };

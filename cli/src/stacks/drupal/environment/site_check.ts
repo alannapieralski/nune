@@ -3,7 +3,7 @@ import { request as httpsRequest } from 'node:https';
 import { ERROR_TEXT_LENGTH } from '../../../canon/core/limits.js';
 import { allowsAnyCertificate } from '../../../canon/core/project/config.js';
 import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
-import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
+import { COMPOSER_INSTALL_FIX, failedCheck, passedCheck, type EnvCheck } from './env_check.js';
 
 type SiteResponse = {
   status: number;
@@ -74,31 +74,17 @@ async function checkSite(baseUrl: string, config: ProjectConfig): Promise<EnvChe
   const response = await requestSite(baseUrl, allowsAnyCertificate(config));
 
   if (!response) {
-    return {
-      name: 'site',
-      ok: false,
-      detail: `${baseUrl} is not reachable`,
-      fix: 'Start the local site',
-    };
+    return failedCheck('site', `${baseUrl} is not reachable`, 'Start the local site');
   }
 
   const detail = describeResponse(baseUrl, response);
   const isBroken = response.status >= FIRST_SERVER_ERROR || response.fatalError !== undefined;
 
-  if (!isBroken) {
-    return {
-      name: 'site',
-      ok: true,
-      detail,
-    };
+  if (isBroken) {
+    return failedCheck('site', detail, `Run ${COMPOSER_INSTALL_FIX}, then read the site log`);
   }
 
-  return {
-    name: 'site',
-    ok: false,
-    detail,
-    fix: `Run ${COMPOSER_INSTALL_FIX}, then read the site log`,
-  };
+  return passedCheck('site', detail);
 }
 
 export {

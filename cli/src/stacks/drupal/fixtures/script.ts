@@ -53,11 +53,11 @@ function crashMessage(exitCode: number, stderr: string): string {
 /** Runs PHP on the site with the given entities, and reads the messages it prints. */
 function runScript(project: Project, specs: object[], script: string) {
   const { exitCode, stdout, stderr } = runDrush(project, ['php:script', '-'], buildScript(specs, script));
-  const read = messageReader(stdout.toString());
-  const error = read('ERROR')[0]?.message ?? crashMessage(exitCode, stderr);
+  const readMessages = messageReader(stdout.toString());
+  const error = readMessages('ERROR')[0]?.message ?? crashMessage(exitCode, stderr);
 
   return {
-    read,
+    readMessages,
     error,
   };
 }

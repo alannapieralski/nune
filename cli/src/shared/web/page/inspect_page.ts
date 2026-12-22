@@ -21,7 +21,7 @@ type AuditedWidth = {
 
 const AUDIT_ERROR_LENGTH = 200;
 
-async function performSteps(page: Page, result: WidthResult, steps?: Step[]): Promise<void> {
+async function runStepsOrStopMotion(page: Page, result: WidthResult, steps?: Step[]): Promise<void> {
   if (!steps) {
     await stopMotion(page);
 
@@ -62,8 +62,9 @@ function hasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
-async function inspectPage(context: BrowserContext, inspection: Inspection, audited: AuditedWidth): Promise<void> {
-  const { result } = audited;
+/** Fills in `partial` as it goes, so what was found before a timeout is kept. */
+async function inspectPage(context: BrowserContext, inspection: Inspection, partial: AuditedWidth): Promise<void> {
+  const { result } = partial;
 
   context.setDefaultTimeout(PAGE_TIMEOUT_MS);
   await guardRequests(context);
@@ -75,10 +76,13 @@ async function inspectPage(context: BrowserContext, inspection: Inspection, audi
   const response = await openPage(page, inspection.url);
 
   result.status = response?.status() ?? null;
+
   await waitUntilSettled(page);
-  await performSteps(page, result, inspection.steps);
+  await runStepsOrStopMotion(page, result, inspection.steps);
+
   result.overflowX = await hasHorizontalOverflow(page);
-  await auditAccessibility(page, audited, inspection.knownAxeKeys);
+
+  await auditAccessibility(page, partial, inspection.knownAxeKeys);
   await takeScreenshot(page, inspection);
 }
 

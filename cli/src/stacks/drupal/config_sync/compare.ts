@@ -80,7 +80,7 @@ function readVersions(file: string, { before, after, syncDir }: Comparison): Con
   };
 }
 
-function compareFile(file: string, comparison: Comparison): ConfigResult[] {
+function syncChangedFile(file: string, comparison: Comparison): ConfigResult[] {
   const versions = readVersions(file, comparison);
 
   if (versions.before === versions.after) {
@@ -99,11 +99,11 @@ function compareFile(file: string, comparison: Comparison): ConfigResult[] {
 }
 
 /** Lists the config that changed between two exports, and adds it to the sync folder when asked to. */
-function compareConfig(comparison: Comparison): ConfigResult[] {
+function syncChangedConfig(comparison: Comparison): ConfigResult[] {
   const exportedFiles = [...listYamlFiles(comparison.before), ...listYamlFiles(comparison.after)];
   const files = [...new Set(exportedFiles)].sort();
 
-  return files.flatMap((file) => compareFile(file, comparison));
+  return files.flatMap((file) => syncChangedFile(file, comparison));
 }
 
 /** Lists the config that changed since the run's baseline. */
@@ -124,7 +124,7 @@ function compareWithBaseline(project: Project, runDir: string, shouldWrite: bool
 
   exportConfig(project, after);
 
-  return compareConfig({
+  return syncChangedConfig({
     before,
     after,
     syncDir,
@@ -133,7 +133,7 @@ function compareWithBaseline(project: Project, runDir: string, shouldWrite: bool
 }
 
 export {
-  compareConfig,
+  syncChangedConfig,
   compareWithBaseline,
   type ConfigResult,
 };

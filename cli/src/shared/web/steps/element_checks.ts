@@ -19,7 +19,13 @@ const TEXT_LENGTH = 80;
 const WHITESPACE_RUN = /\s+/g;
 
 const checkVisible: ElementCheck = async function checkVisible(element, { visible }) {
-  if (visible === undefined || (await element.isVisible()) === visible) {
+  if (visible === undefined) {
+    return null;
+  }
+
+  const isVisible = await element.isVisible();
+
+  if (isVisible === visible) {
     return null;
   }
 
@@ -55,15 +61,15 @@ const checkReachable: ElementCheck = async function checkReachable(element, { re
 
   const obstruction = await element.evaluate(findObstruction);
 
-  if (reachable) {
-    return obstruction && `is not reachable: ${obstruction}`;
+  if (reachable && obstruction) {
+    return `is not reachable: ${obstruction}`;
   }
 
-  if (obstruction) {
-    return null;
+  if (!reachable && !obstruction) {
+    return 'is reachable';
   }
 
-  return 'is reachable';
+  return null;
 };
 
 const checkText: ElementCheck = async function checkText(element, { text }) {
@@ -104,10 +110,13 @@ const checkCss: ElementCheck = async function checkCss(element, { css }) {
     return properties.map((property) => getComputedStyle(node).getPropertyValue(property));
   }
 
-  const actual = await element.evaluate(readStyles, Object.keys(css));
+  const properties = Object.keys(css);
+  const actual = await element.evaluate(readStyles, properties);
 
-  for (const [index, [property, expected]] of Object.entries(css).entries()) {
-    if (actual[index] !== String(expected)) {
+  for (const [index, property] of properties.entries()) {
+    const expected = String(css[property]);
+
+    if (actual[index] !== expected) {
       return `${property} is "${actual[index]}", expected "${expected}"`;
     }
   }

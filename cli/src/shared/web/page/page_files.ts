@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { PageRequest } from './page_request.js';
-import { slug, targetSlug } from './target.js';
+import { slug } from './target.js';
 
 type WidthFiles = {
   screenshot: string;
@@ -29,7 +29,7 @@ function filesFor(request: PageRequest, width: number): WidthFiles {
     userPart = `as-${slug(user)}`;
   }
 
-  const nameParts = [targetSlug(target), steps?.name, userPart];
+  const nameParts = [target.fileName, steps?.name, userPart];
   const name = `${nameParts.filter(Boolean).join('--')}-${width}`;
 
   return {

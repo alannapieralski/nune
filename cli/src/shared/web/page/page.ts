@@ -40,7 +40,7 @@ function masksFor({ project: { config }, mask }: PageRequest): string[] {
   return [...configuredMasks, ...requestedMasks];
 }
 
-function judge(audited: AuditedWidth, request: PageRequest, files: WidthFiles): WidthResult {
+function applyMode(audited: AuditedWidth, request: PageRequest, files: WidthFiles): WidthResult {
   const { mode, tolerance, project: { config } } = request;
 
   if (mode === 'compare') {
@@ -71,7 +71,7 @@ async function auditOnce(browser: Browser, request: PageRequest, width: number, 
     knownAxeKeys: knownAxeKeysFor(mode, files),
   });
 
-  return judge(audited, request, files);
+  return applyMode(audited, request, files);
 }
 
 async function retryOnce(audit: () => Promise<WidthResult>): Promise<WidthResult> {
@@ -103,22 +103,27 @@ function shorten(result: WidthResult): WidthResult {
   };
 }
 
-async function auditAllWidths(browser: Browser, request: PageRequest): Promise<WidthResult[]> {
-  const { site, project, user, widths } = request;
-  let session: Session | undefined;
-
-  if (user) {
-    session = await logIn(browser, {
-      project,
-      user,
-      site,
-    });
+/** Logs in once for all widths, when the page is to be seen as a user. */
+async function openSession(browser: Browser, { site, project, user }: PageRequest): Promise<Session | undefined> {
+  if (!user) {
+    return undefined;
   }
 
+  return logIn(browser, {
+    project,
+    user,
+    site,
+  });
+}
+
+async function auditAllWidths(browser: Browser, request: PageRequest): Promise<WidthResult[]> {
+  const session = await openSession(browser, request);
   const results: WidthResult[] = [];
 
-  for (const width of widths) {
-    results.push(await retryOnce(() => auditOnce(browser, request, width, session)));
+  for (const width of request.widths) {
+    const result = await retryOnce(() => auditOnce(browser, request, width, session));
+
+    results.push(result);
   }
 
   return results;

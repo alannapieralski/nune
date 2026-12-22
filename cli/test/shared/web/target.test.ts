@@ -54,7 +54,7 @@ describe('resolveTarget', () => {
       label: 'url',
     }],
   ])('turns %s into a URL', (target, expected) => {
-    expect(resolve(target)).toEqual(expected);
+    expect(resolve(target)).toMatchObject(expected);
   });
 
   it('refuses hosts that are not local', () => {

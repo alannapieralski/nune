@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareConfig } from '../../../src/stacks/drupal/config_sync/compare.js';
+import { syncChangedConfig } from '../../../src/stacks/drupal/config_sync/compare.js';
 import { makeTempDir } from '../../support/paths.js';
 
 type Versions = {
@@ -34,7 +34,7 @@ function configItem(versions: Versions) {
   const syncFile = join(root, 'sync', 'x.yml');
 
   function compare(write: boolean) {
-    return compareConfig({
+    return syncChangedConfig({
       before: join(root, 'before'),
       after: join(root, 'after'),
       syncDir: join(root, 'sync'),
@@ -57,7 +57,7 @@ function configItem(versions: Versions) {
   };
 }
 
-describe('compareConfig', () => {
+describe('syncChangedConfig', () => {
   it('ignores drift that was there before the run', () => {
     const drift = withLines({
       1: 'drift: 1',
