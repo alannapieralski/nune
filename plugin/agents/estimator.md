@@ -1,6 +1,6 @@
 ---
 name: estimator
-description: Rates one Jira ticket with the estimate skill and returns the card. Used by /nune:ticket and /nune:estimate --quick.
+description: Rates one Jira ticket with the estimate skill and returns the card. Used by /nune:estimate --quick.
 model: sonnet
 effort: medium
 skills: [estimate]

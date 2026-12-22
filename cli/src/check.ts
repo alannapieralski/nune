@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
-import type { CheckDef } from './config.js';
-import { changedFiles, filterToCwd } from './git.js';
+import { extname, relative } from 'node:path';
+import type { CheckDef, ProjectConfig } from './config.js';
+import { addedLines, changedFiles, filterToCwd, type AddedLines } from './git.js';
 import { isSecretPath } from './guard.js';
+import { lintChanged, rulesFor } from './lint.js';
 
 export interface CheckError { file: string; line: number; rule: string; message: string }
 export interface CheckResult {
@@ -16,7 +18,7 @@ export const lastLines = (s: string, n = 20) => stripAnsi(s).replace(/\s+$/, '')
 
 export const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
-export function parseErrors(text: string): CheckError[] {
+export function parseErrors(text: string, limit = 10): CheckError[] {
   const out: CheckError[] = [];
   const t = stripAnsi(text);
   let file = '';
@@ -28,6 +30,8 @@ export function parseErrors(text: string): CheckError[] {
       out.push({ file: m[1], line: +m[2], rule: m[3], message: m[4] });
     } else if ((m = line.match(/^(.+?):(\d+):\d+\s+-\s+error\s+(TS\d+):\s+(.*)$/))) {
       out.push({ file: m[1], line: +m[2], rule: m[3], message: m[4] });
+    } else if ((m = line.match(/^(.+?):(\d+):\d+:\s+(?:error|warning)\s+-\s+(.*)$/))) {
+      out.push({ file: m[1], line: +m[2], rule: 'phpcs', message: m[3] });
     } else if ((m = line.match(/^\s+(\d+):\d+\s+(?:error|warning)\s+(.*?)\s{2,}([@\w/.-]+)\s*$/))) {
       // eslint stylish
       out.push({ file, line: +m[1], rule: m[3], message: m[2] });
@@ -39,9 +43,9 @@ export function parseErrors(text: string): CheckError[] {
     } else if (/^(\/|[A-Za-z]:\\|\.\/)?[^\s:]+\.[cm]?[jt]sx?$|\.vue$/.test(line.trim()) && !line.startsWith(' ')) {
       file = line.trim();
     }
-    if (out.length >= 10) break;
+    if (out.length >= limit) break;
   }
-  return out.slice(0, 10).map((e) => ({ ...e, message: e.message.slice(0, 200) }));
+  return out.slice(0, limit).map((e) => ({ ...e, message: e.message.slice(0, 200) }));
 }
 
 function run(cmd: string, cwd: string, timeoutS: number): Promise<{ code: number | null; out: string; timedOut: boolean }> {
@@ -61,13 +65,35 @@ function run(cmd: string, cwd: string, timeoutS: number): Promise<{ code: number
   });
 }
 
+export const HOUSE_RULES = 'house-rules';
+
+function splitByAge(errors: CheckError[], cwd: string, repoRoot: string, changed: string[], added: AddedLines): { all: number; fresh: CheckError[] } {
+  const toRepoPath = (file: string) => {
+    const local = relative(repoRoot, resolve(cwd, file));
+    return changed.find((f) => f === local) ?? changed.filter((f) => file.endsWith('/' + f)).sort((a, b) => b.length - a.length)[0];
+  };
+  const fresh = errors.map((e) => ({ ...e, file: toRepoPath(e.file) ?? e.file })).filter((e) => !changed.includes(e.file) || added.has(e.file, e.line));
+  return { all: errors.length, fresh };
+}
+
 export async function runChecks(
   repoRoot: string,
-  checks: Record<string, CheckDef>,
-  opts: { changed: boolean; only?: string[] },
+  config: ProjectConfig,
+  opts: { changed: boolean; only?: string[]; base?: string },
 ): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
-  const changed = opts.changed ? changedFiles(repoRoot) : [];
+  const checks = config.checks ?? {};
+  const changed = opts.changed ? changedFiles(repoRoot, opts.base).filter((f) => !(config.exclude ?? []).some((path) => f.startsWith(path))) : [];
+  const added = opts.changed ? addedLines(repoRoot, opts.base) : null;
+  const rules = rulesFor(config);
+  if (added && rules.length && (!opts.only || opts.only.includes(HOUSE_RULES))) {
+    const start = Date.now();
+    const errors = lintChanged(repoRoot, changed, added, rules);
+    results.push({
+      name: HOUSE_RULES, ok: errors.length === 0, durationMs: Date.now() - start, exitCode: null,
+      output: errors.length ? `${errors.length} new lines break house rules` : 'new lines are clean', errors: errors.slice(0, 10),
+    });
+  }
   for (const [name, def] of Object.entries(checks)) {
     if (opts.only && !opts.only.includes(name)) continue;
     const cwdRel = def.cwd ?? '.';
@@ -75,7 +101,7 @@ export async function runChecks(
     let cmd = def.cmd;
     const start = Date.now();
     if (opts.changed && cmd.includes('{files}')) {
-      const files = filterToCwd(changed, cwdRel).filter((f) => !isSecretPath(f));
+      const files = filterToCwd(changed, cwdRel).filter((f) => !isSecretPath(f) && (!def.ext || def.ext.includes(extname(f).slice(1))));
       if (files.length === 0) {
         results.push({ name, ok: true, skipped: true, durationMs: 0, exitCode: null, output: 'skipped: no relevant changed files', errors: [] });
         continue;
@@ -86,6 +112,16 @@ export async function runChecks(
     }
     const r = await run(cmd, cwd, def.timeout ?? 300);
     const output = lastLines(r.out) + (r.timedOut ? `\n[timed out after ${def.timeout ?? 300}s]` : '');
+    if (added && def.newLinesOnly && r.code !== 0 && !r.timedOut) {
+      const { all, fresh } = splitByAge(parseErrors(r.out, Infinity), cwd, repoRoot, changed, added);
+      if (all > 0) {
+        results.push({
+          name, ok: fresh.length === 0, durationMs: Date.now() - start, exitCode: r.code,
+          output: `${fresh.length} on new lines, ${all - fresh.length} already there`, errors: fresh.slice(0, 10),
+        });
+        continue;
+      }
+    }
     results.push({
       name, ok: r.code === 0 && !r.timedOut, durationMs: Date.now() - start, exitCode: r.code,
       output, errors: r.code === 0 ? [] : parseErrors(r.out),

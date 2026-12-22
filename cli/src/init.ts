@@ -47,6 +47,11 @@ export function detectChecks(root: string): Record<string, string> {
   return out;
 }
 
+function guessContainer(root: string): string {
+  if (existsSync(join(root, '.ddev'))) return 'ddev exec';
+  return ['docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml'].some((f) => existsSync(join(root, f))) ? 'docker compose exec -T web' : '';
+}
+
 export function runInit(cwd: string, name: string | undefined, force: boolean): { file: string; name: string; type: string } {
   const main = mainRepoRoot(cwd);
   const top = gitTopLevel(cwd);
@@ -66,10 +71,16 @@ export function runInit(cwd: string, name: string | undefined, force: boolean): 
     `# baseUrl: http://localhost:8080      # TODO: set the local site URL`,
     `# ignoreHttpsErrors: true             # local self-signed certificate only`,
   ];
+  const container = guessContainer(top);
+  if (type === 'drupal') lines.push(`container: ${JSON.stringify(container)}   # prefix for drush and tests, "" to run on this machine`);
   const names = Object.keys(checks);
   if (names.length) {
     lines.push('checks:');
     for (const n of names) lines.push(`  ${n}: { cmd: ${JSON.stringify(checks[n])}, cwd: "." }`);
+  } else if (type === 'drupal') {
+    lines.push('checks:');
+    lines.push(`  phpcs: { cmd: "${container ? container + ' ' : ''}vendor/bin/phpcs --standard=Drupal --report=emacs {files}", ext: [php, module, install, theme], newLinesOnly: true }`);
+    lines.push('#   eslint: { cmd: "npx eslint --max-warnings 0 {files}", cwd: "docroot/themes/custom/<theme>/framework", ext: [js, vue], newLinesOnly: true }');
   } else {
     lines.push('checks: {}');
     lines.push('# checks:');
@@ -79,7 +90,9 @@ export function runInit(cwd: string, name: string | undefined, force: boolean): 
     'widths: { default: [375, 1280], full: [375, 768, 1024, 1280, 1440] }',
     'pages:',
     '  home: /',
-    '# mask: [".cookie-banner", "iframe"]',
+    '# mask: [".cookie-banner", "iframe", "canvas"]   # left out of screenshots and compare',
+    '# tolerance: 0.001                    # share of pixels that may differ in --compare',
+    '# ignoreErrors: ["known console message or URL"]',
     '',
   );
   mkdirSync(join(nuneHome(), 'projects'), { recursive: true });

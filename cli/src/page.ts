@@ -3,28 +3,32 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-import type { Browser } from 'playwright-core';
+import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { launchBrowser } from './browser.js';
+import { loginLink } from './drupal.js';
+import { readFixtures } from './fixtures.js';
+import { runSteps, type Step, type StepOutcome } from './steps.js';
 import { ConfigError, type ProjectConfig } from './config.js';
 import { GuardrailError, hostOf, isAnalyticsHost, isLocalHost, isLocalUrl } from './guard.js';
 
 export class UnreachableError extends Error {}
 
-export interface AxeViolation { id: string; impact: string; count: number; help: string }
+export interface AxeViolation { id: string; impact: string; count: number; help: string; targets: string[] }
 export interface WidthResult {
   width: number; ok: boolean; status: number | null; screenshot: string;
   consoleErrors: string[]; pageErrors: string[]; failedRequests: string[];
-  axe: AxeViolation[]; overflowX: boolean; flaky?: boolean;
+  axe: AxeViolation[]; axeKnown?: number; ignored?: number; overflowX: boolean; flaky?: boolean; steps?: StepOutcome;
   changedRatio?: number; diffImage?: string; changed?: boolean; baseline?: string; error?: string;
 }
 
 export interface PageOptions {
   full: boolean; widths?: number[]; baseline: boolean; compare: boolean;
+  steps?: { name: string; list: Step[] }; as?: string; repoRoot: string; mask?: string[]; tolerance?: number;
 }
 
 const lim = (a: string[], n = 5) => a.slice(0, n).map((s) => s.slice(0, 200));
 
-export function resolveTarget(config: ProjectConfig, target: string): { url: string; label: string } {
+export function resolveTarget(config: ProjectConfig, target: string, runDir: string): { url: string; label: string } {
   const pages = config.pages ?? {};
   let url: string;
   let label = target;
@@ -33,6 +37,10 @@ export function resolveTarget(config: ProjectConfig, target: string): { url: str
   } else if (/^https?:\/\//i.test(target)) {
     url = target;
     label = 'url';
+  } else if (target.startsWith('@')) {
+    const fixture = readFixtures(runDir).find((f) => f.name === target.slice(1));
+    if (!fixture?.url) throw new ConfigError(`No fixture page "${target}". Run \`nune seed\` first.`);
+    url = joinBase(config, fixture.url);
   } else if (target.startsWith('/')) {
     url = joinBase(config, target);
   } else {
@@ -54,14 +62,42 @@ export const slug = (s: string) => s.replace(/^https?:\/\//, '').replace(/[^A-Za
 
 const UNREACHABLE = /ERR_CONNECTION_REFUSED|ECONNREFUSED|ERR_NAME_NOT_RESOLVED|ERR_ADDRESS_UNREACHABLE|ERR_CONNECTION_RESET|ERR_CONNECTION_TIMED_OUT|ENOTFOUND/;
 
+type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
+
+async function logIn(browser: Browser, config: ProjectConfig, repoRoot: string, user: string): Promise<Session> {
+  const link = loginLink(config, repoRoot, user);
+  const context = await browser.newContext({ ignoreHTTPSErrors: config.ignoreHttpsErrors === true });
+  try {
+    const page = await context.newPage();
+    await page.goto(link, { waitUntil: 'domcontentloaded' }).catch(() => { throw new ConfigError(`Could not open the login link for "${user}".`); });
+    const state = await context.storageState();
+    if (!state.cookies.some((c) => /^S?SESS/.test(c.name))) throw new ConfigError(`Logging in as "${user}" did not start a session.`);
+    return state;
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+}
+
+const settleAnimations = (page: Page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))),
+  new Promise((done) => { setTimeout(done, 2000); }),
+]).then(() => undefined));
+
+const axeKey = (id: string, target: string) => `${id} ${target}`;
+
+interface AuditOptions { steps?: Step[]; session?: Session; mask: string[]; knownAxe?: Set<string> }
+
 async function auditWidth(
-  browser: Browser, config: ProjectConfig, url: string, width: number, shotPath: string,
-): Promise<WidthResult> {
+  browser: Browser, config: ProjectConfig, url: string, width: number, shotPath: string, opts: AuditOptions,
+): Promise<{ result: WidthResult; axeKeys: string[] }> {
+  let axeKeys: string[] = [];
+  const limitMs = opts.steps ? 180_000 : 60_000;
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     deviceScaleFactor: 1,
     ignoreHTTPSErrors: config.ignoreHttpsErrors === true,
-    reducedMotion: 'reduce',
+    reducedMotion: opts.steps ? 'no-preference' : 'reduce',
+    storageState: opts.session,
   });
   const res: WidthResult = {
     width, ok: false, status: null, screenshot: shotPath,
@@ -73,6 +109,7 @@ async function auditWidth(
       const req = route.request();
       const host = hostOf(req.url());
       if (host && isAnalyticsHost(host)) return route.abort('blockedbyclient');
+      if (req.isNavigationRequest() && !req.frame().parentFrame() && !isLocalHost(host)) return route.abort('blockedbyclient');
       if (req.method() !== 'GET' && req.method() !== 'HEAD' && req.method() !== 'OPTIONS' && !isLocalHost(host)) {
         return route.abort('blockedbyclient');
       }
@@ -107,26 +144,37 @@ async function auditWidth(
     res.status = resp?.status() ?? null;
     await page.evaluate(() => document.fonts.ready).catch(() => undefined);
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
-    await page.addStyleTag({
-      content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}',
-    });
+    if (opts.steps) {
+      res.steps = await runSteps(page, opts.steps);
+      await settleAnimations(page);
+    } else {
+      await page.addStyleTag({
+        content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}',
+      });
+    }
     res.overflowX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     try {
       const axe = await new AxeBuilder({ page }).analyze();
-      res.axe = axe.violations
+      const severe = axe.violations
         .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => ({ id: v.id, impact: String(v.impact), count: v.nodes.length, help: v.help }));
+        .map((v) => ({ ...v, targets: v.nodes.map((n) => n.target.flat().join(' ')) }));
+      axeKeys = severe.flatMap((v) => v.targets.map((t) => axeKey(v.id, t)));
+      res.axe = severe
+        .map((v) => ({ id: v.id, impact: String(v.impact), help: v.help, targets: v.targets.filter((t) => !opts.knownAxe?.has(axeKey(v.id, t))) }))
+        .filter((v) => v.targets.length > 0)
+        .map((v) => ({ ...v, count: v.targets.length, targets: v.targets.slice(0, 3) }));
+      if (opts.knownAxe) res.axeKnown = axeKeys.filter((k) => opts.knownAxe!.has(k)).length;
     } catch (e) {
       res.error = `axe failed: ${(e as Error).message}`.slice(0, 200);
     }
-    const mask = (config.mask ?? []).map((s) => page.locator(s));
-    await page.screenshot({ path: shotPath, fullPage: true, animations: 'disabled', caret: 'hide', mask, scale: 'css' });
+    const mask = opts.mask.map((s) => page.locator(s));
+    await page.screenshot({ path: shotPath, fullPage: !opts.steps, animations: 'disabled', caret: 'hide', mask, scale: 'css' });
   };
   let timer: NodeJS.Timeout | undefined;
   try {
     await Promise.race([
       work(),
-      new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('Timed out after 60s')), 60_000); }),
+      new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`Timed out after ${limitMs / 1000}s`)), limitMs); }),
     ]);
   } catch (e) {
     if (e instanceof UnreachableError) throw e;
@@ -135,15 +183,31 @@ async function auditWidth(
     if (timer) clearTimeout(timer);
     await context.close().catch(() => undefined);
   }
-  res.ok = !res.error && res.status !== null && res.status < 400 && res.consoleErrors.length === 0 && res.pageErrors.length === 0 &&
+  const isIgnored = (text: string) => (config.ignoreErrors ?? []).some((known) => text.includes(known));
+  for (const key of ['consoleErrors', 'pageErrors', 'failedRequests'] as const) {
+    const kept = res[key].filter((text) => !isIgnored(text));
+    if (kept.length < res[key].length) res.ignored = (res.ignored ?? 0) + res[key].length - kept.length;
+    res[key] = kept;
+  }
+  res.ok = !res.error && !res.steps?.failed && res.status !== null && res.status < 400 && res.consoleErrors.length === 0 && res.pageErrors.length === 0 &&
     res.failedRequests.length === 0 && res.axe.length === 0 && !res.overflowX;
-  return res;
+  return { result: res, axeKeys };
+}
+
+function padTo(png: PNG, width: number, height: number): PNG {
+  if (png.width === width && png.height === height) return png;
+  const out = new PNG({ width, height });
+  for (let i = 0; i < out.data.length; i += 4) out.data.set([255, 0, 255, 255], i);
+  PNG.bitblt(png, out, 0, 0, png.width, png.height, 0, 0);
+  return out;
 }
 
 function diff(basePath: string, newPath: string, diffPath: string): { ratio: number } {
-  const a = PNG.sync.read(readFileSync(basePath));
-  const b = PNG.sync.read(readFileSync(newPath));
-  if (a.width !== b.width || a.height !== b.height) return { ratio: 1 };
+  const base = PNG.sync.read(readFileSync(basePath));
+  const now = PNG.sync.read(readFileSync(newPath));
+  const size = [Math.max(base.width, now.width), Math.max(base.height, now.height)] as const;
+  const a = padTo(base, ...size);
+  const b = padTo(now, ...size);
   const out = new PNG({ width: a.width, height: a.height });
   const n = pixelmatch(a.data, b.data, out.data, a.width, a.height, { threshold: 0.1 });
   writeFileSync(diffPath, PNG.sync.write(out));
@@ -154,7 +218,9 @@ export async function runPage(
   config: ProjectConfig, url: string, label: string, runDir: string, opts: PageOptions,
 ): Promise<WidthResult[]> {
   const widths = opts.widths ?? (opts.full ? config.widths?.full : config.widths?.default) ?? (opts.full ? [375, 768, 1024, 1280, 1440] : [375, 1280]);
-  const name = slug(label === 'url' ? url : label);
+  const name = [slug(label === 'url' ? url : label), opts.steps?.name, opts.as && `as-${slug(opts.as)}`].filter(Boolean).join('--');
+  const tolerance = opts.tolerance ?? config.tolerance ?? 0.001;
+  const mask = [...(config.mask ?? []), ...(opts.mask ?? [])];
   const shotDir = join(runDir, opts.baseline ? 'baseline' : 'screens');
   const diffDir = join(runDir, 'diff');
   const baseDir = join(runDir, 'baseline');
@@ -163,11 +229,18 @@ export async function runPage(
   const browser = await launchBrowser(config);
   const results: WidthResult[] = [];
   try {
+    const session = opts.as ? await logIn(browser, config, opts.repoRoot, opts.as) : undefined;
     for (const w of widths) {
       const shot = join(shotDir, `${name}-${w}.png`);
       const basePath = join(baseDir, `${name}-${w}.png`);
+      const axePath = join(baseDir, `${name}-${w}.axe.json`);
+      const knownAxe = opts.compare && existsSync(axePath) ? new Set<string>(JSON.parse(readFileSync(axePath, 'utf8'))) : undefined;
       const once = async () => {
-        const r = await auditWidth(browser, config, url, w, shot);
+        const { result: r, axeKeys } = await auditWidth(browser, config, url, w, shot, { steps: opts.steps?.list, session, mask, knownAxe });
+        if (opts.baseline) {
+          writeFileSync(axePath, JSON.stringify(axeKeys));
+          r.ok = !r.error && !r.steps?.failed && r.status !== null && r.status < 400;
+        }
         if (opts.compare) {
           if (!existsSync(basePath)) {
             r.error = `No baseline at ${basePath}. Run with --baseline first.`;
@@ -177,7 +250,7 @@ export async function runPage(
             const dpath = join(diffDir, `${name}-${w}.png`);
             const d = diff(basePath, shot, dpath);
             r.changedRatio = Math.round(d.ratio * 1e6) / 1e6;
-            r.changed = d.ratio > 0.001;
+            r.changed = d.ratio > tolerance;
             if (d.ratio > 0) r.diffImage = dpath;
             if (r.changed) r.ok = false;
           }

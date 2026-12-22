@@ -1,6 +1,6 @@
 # nune
 
-Numiko's front-end ticket workflow for Claude Code, and the `nune` CLI that verifies work on a local site.
+Numiko's ticket workflow, front end and Drupal back end, for Claude Code, and the `nune` CLI that verifies work on a local site.
 
 This repository is a Claude Code plugin marketplace with one plugin, `nune`, and the CLI source.
 
@@ -10,7 +10,7 @@ nune/
   plugin/                      the Claude Code plugin
     .claude-plugin/plugin.json
     skills/                    ticket, estimate, pr, verify-site, principles
-    agents/                    estimator, researcher, code-reviewer, standards-reviewer
+    agents/                    estimator, researcher, backend-researcher, code-reviewer, standards-reviewer
     hooks/hooks.json           Stop hook: nune check during a ticket run
     scripts/                   hook scripts
     bin/nune                   the CLI, on Claude's PATH while the plugin is enabled
@@ -37,7 +37,7 @@ While developing, load the plugin for one session with `claude --plugin-dir ~/De
 
 | Skill | What it does |
 | --- | --- |
-| `/nune:ticket` | Runs a front-end Jira ticket from estimate and research to verified code, with Gate 1 (plan) and Gate 2 (evidence). |
+| `/nune:ticket` | Runs a Jira ticket from research and sizing to verified code, with Gate 1 (plan) and Gate 2 (evidence). |
 | `/nune:estimate` | Rates a ticket on work type, effort (XS to L, with hours) and merge danger. |
 | `/nune:pr` | Writes the PR description, with merge danger and evidence per criterion. |
 | `verify-site` | Used by `/ticket`: drives `nune` for each acceptance criterion. |

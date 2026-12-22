@@ -74,7 +74,7 @@ export function startFixtureServer(): Promise<Fixture> {
     }
     const map: Record<string, string> = {
       '/': 'clean.html', '/clean': 'clean.html', '/console-error': 'console-error.html', '/low-contrast': 'low-contrast.html',
-      '/missing-image': 'missing-image.html', '/overflow': 'overflow.html', '/layout': 'layout.html',
+      '/missing-image': 'missing-image.html', '/overflow': 'overflow.html', '/layout': 'layout.html', '/panel': 'panel.html',
     };
     const f = map[url.pathname];
     const html = f ? page(f) : null;

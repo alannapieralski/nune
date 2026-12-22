@@ -91,12 +91,12 @@ The ratings are the user's. What each one changes in the workflow is the plugin'
 
 | Effort | Before implementation | Research and review | Model |
 | ------ | --------------------- | ------------------- | ----- |
-| XS | Three-line brief with acceptance criteria, confirmed in one reply. | Code research only. 1 review round each before asking the user. | Sonnet, medium effort. One agent. |
-| S | Brief and questions in chat. | Code and ticket research. Up to 4 questions. 2 review rounds each. | Sonnet, medium effort. One agent. |
-| M | A plan, grill-me on open questions, and Gate 1 on the full plan. | Code, ticket and design research. 3 review rounds each. | Opus at high effort for the plan and code review. One writer, research in parallel. |
+| XS | Three-line brief with acceptance criteria, confirmed in one reply. | Code research only. 1 review round. | Sonnet, medium effort. One agent. |
+| S | Brief and questions in chat. | Code and ticket research. Up to 4 questions. Up to 2 review rounds. | Sonnet, medium effort. One agent. |
+| M | A plan, grill-me on open questions, and Gate 1 on the full plan. | Code, ticket and design research. Up to 2 review rounds. | Opus at high effort for the plan and code review. One writer, research in parallel. |
 | L | Solution design first: product review, architecture, program design, vertical slices. | Split into slices, each run with its own effort level. | One writer per slice. Parallel slices are parked. |
 
-Research agents always run in parallel. When a review loop reaches its rounds, the run stops and reports what is done, what is left and what it needs.
+Research agents always run in parallel. A back-end researcher joins when the ticket touches PHP, config, fields, migrations or an API. The code and standards reviewers run in parallel. The second round only checks fixes. Issues fixed after it are listed at Gate 2 as not reviewed again.
 
 ## Merge danger (nune verification depth)
 
@@ -104,7 +104,7 @@ Research agents always run in parallel. When a review loop reaches its rounds, t
 | ----- | ------------ |
 | Minimal | `nune check` only. |
 | Low | Plus `nune page` on the one affected page. |
-| Moderate | Plus `nune page --full` on every page that shows the changed components. |
-| High | Plus `nune page --baseline` before the change and `--compare` after, a written test plan, QA and the user's sign-off before the PR is ready. |
+| Moderate | Plus `nune page --baseline` before the change and `--compare --full` after, on every page that shows the changed components, and a steps file for every changed interaction. |
+| High | Plus steps at mobile and desktop widths for every journey through the change, a written test plan, QA and the user's sign-off before the PR is ready. |
 
 Rate a ticket up if it has a change that is hard to undo (config schema, update hooks, deleted data), touches personal data or permissions, or has open unknowns. /ticket rates merge danger again against the diff before the PR, and the higher rating wins.

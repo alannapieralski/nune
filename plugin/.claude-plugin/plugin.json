@@ -1,7 +1,7 @@
 {
   "name": "nune",
   "version": "0.1.0",
-  "description": "Numiko front-end ticket workflow: /ticket, /estimate, /nune:pr, verify-site and the nune CLI.",
+  "description": "Numiko ticket workflow, front end and Drupal: /ticket, /estimate, /nune:pr, verify-site and the nune CLI.",
   "author": { "name": "Alan Napieralski" },
   "license": "UNLICENSED"
 }

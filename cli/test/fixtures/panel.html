@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Panel</title>
+<style>body{margin:0;font:16px sans-serif}.overlay{position:fixed;top:0;left:0;width:100%;height:200px;overflow:hidden;background:#fff}.tall{height:180px}a{display:block;height:40px}</style></head>
+<body><main><h1>Panel</h1><label>Search <input type="search" id="q"></label>
+<button type="button" id="open" aria-expanded="false">Open</button>
+<div class="overlay" id="overlay" hidden><div class="tall">Results</div><a href="/clean" id="cta">View all</a></div>
+<a href="https://example.com/" id="away">Away</a></main>
+<script>
+const open = document.querySelector('#open');
+open.addEventListener('click', () => { document.querySelector('#overlay').hidden = false; open.setAttribute('aria-expanded', 'true'); });
+</script></body></html>

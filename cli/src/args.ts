@@ -3,7 +3,7 @@ export interface Parsed {
   flags: Record<string, string | boolean>;
 }
 
-const VALUE_FLAGS = new Set(['name', 'only', 'widths', 'ac']);
+const VALUE_FLAGS = new Set(['name', 'only', 'widths', 'ac', 'steps', 'as', 'mask', 'tolerance']);
 
 export function parseArgs(argv: string[]): Parsed {
   const positional: string[] = [];

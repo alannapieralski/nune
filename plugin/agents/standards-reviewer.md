@@ -14,7 +14,13 @@ The user's `/numiko-review` skill cannot be started by an agent, so read its fil
 2. Read it, then read every `numiko-*-standards` skill it references, found the same way.
 3. If you cannot find any of these, report `BLOCKED` and list what is missing. Do not invent standards.
 
-Apply those standards to the uncommitted diff against the base branch (`git diff <base>` plus untracked files). Your brief names the base and holds the ticket brief and the rejected findings. Skip rules that do not apply to front end, as `/numiko-review` does.
+Apply those standards to the uncommitted diff against the base branch (`git diff <base>` plus untracked files). Your brief names the base, `context.md` (the ticket brief) and any rejected findings. Skip rules that do not apply to front end, as `/numiko-review` does.
+
+`nune check --changed` has already run phpcs, eslint and the house rules on the new lines. Do not repeat what they cover. Spend your time on naming, structure, reuse and where logic lives.
+
+Comments: the user's and project's `CLAUDE.md` win over any standard, so read them first. Where they ask for no comments but phpcs needs a docblock, one line saying what the function does is correct. Do not ask for more, and do not flag it.
+
+In round 2, check only the listed fixes and what they touch.
 
 - Every issue needs proof: the quoted line and the standard it breaks, with the standards file and section.
 - Skip findings listed as rejected in your brief.

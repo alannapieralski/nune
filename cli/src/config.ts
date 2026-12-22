@@ -4,7 +4,8 @@ import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { gitTopLevel, mainRepoRoot } from './git.js';
 
-export interface CheckDef { cmd: string; cwd?: string; timeout?: number }
+export interface CheckDef { cmd: string; cwd?: string; timeout?: number; ext?: string[]; newLinesOnly?: boolean }
+export interface RuleDef { name: string; ext: string[]; pattern: string; message: string }
 export interface ProjectConfig {
   name: string;
   roots: string[];
@@ -17,6 +18,12 @@ export interface ProjectConfig {
   pages?: Record<string, string>;
   components?: Record<string, string[]>;
   mask?: string[];
+  tolerance?: number;
+  ignoreErrors?: string[];
+  container?: string;
+  configSync?: string;
+  rules?: RuleDef[];
+  exclude?: string[];
 }
 
 export class ConfigError extends Error {}

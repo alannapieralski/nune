@@ -13,13 +13,16 @@ Open a todo list with one entry per phase. Inputs: the approved criteria (each w
 
 - Never claim a pass without a `nune` result behind it. No result means unverified.
 - Never start, stop or rebuild containers or servers. If the site is down, tell the user.
+- Never run `nune env --fix` without the user's yes. It discards config that is not exported.
 - Never open a screenshot unless its check failed or `--compare` found a change.
 - Read the JSON `summary` and `next` first. Do not paste full output into chat.
 - A page check that passes only on retry is `flaky`. Report it as ISSUES, never as clean.
 
 ## 1. Preflight
 
-Run `nune page <first affected page>`.
+On a Drupal site run `nune env` first. Report anything not ready: an empty search index or unimported config makes later results meaningless.
+
+Run `nune page <first affected page>`. If no page shows the change, write `fixtures.yml` in the run folder, run `nune seed`, and use `@name` as the page. The format is in `references/steps-and-fixtures.md`.
 - Exit 3: stop. Tell the user the site is not reachable and what to start (the base URL is in the error). Do not start anything.
 - Exit 2: config problem. Report BLOCKED with the `summary` text (usually `nune init` or a missing page name).
 - Exit 4: a guardrail refused the URL. Report BLOCKED. Never work around it.
@@ -30,7 +33,7 @@ Done when: one page loads, or you have told the user what to start.
 
 Skip this phase for Minimal and Low. It must run before any code changes. If implementation has already started, say so and treat `--compare` as unavailable.
 
-Run `nune page <page> --baseline` for each affected page (`--full` too for High).
+Run `nune page <page> --baseline --full` for each affected page. Use the same widths, steps, user and mask later with `--compare`. Mask moving areas such as `canvas` with `--mask`.
 
 Done when: every affected page reports a saved baseline.
 
@@ -44,9 +47,20 @@ Pick the cheapest proof that settles the criterion. Add `--ac <id>` so results a
 | Page loads, no console errors or failed requests | `nune page <page> --ac <id>` |
 | Accessibility (contrast, labels, focus) | `nune page <page> --ac <id>`, read the `axe` list |
 | Layout, overflow, responsive | `nune page <page> --full --ac <id>` |
+| Clicking, typing, keyboard, focus, opening and closing | `nune page <page> --steps <file> --ac <id>` |
+| What a logged-in user or role sees | `nune page <page> --as <user> --ac <id>` |
+| Long, empty or unusual content | A fixture for each, then `nune page @name --full --ac <id>` |
+| Config, fields and displays | `nune config` |
 | Visual change must or must not happen | `nune page <page> --compare --ac <id>` |
 
-Mark a criterion `needs-human` with a one-line reason when a browser cannot check it: logged-in states, multi-step behaviour, email, third-party services, exact design match, anything subjective. Phase 1 has no login or journey commands, so those are always needs-human.
+Mark a criterion `needs-human` with a one-line reason when a browser cannot check it: email, third-party services, real devices and screen readers, exact design match, anything subjective.
+
+Writing a steps file:
+
+- Save it in the run folder. The format is in `references/steps-and-fixtures.md`.
+- Use `reachable: true`, not `visible: true`, for anything the user must click. A link clipped by its container still counts as visible.
+- Wait for the state you need before you act on it, such as the results list before Escape.
+- For anything that opens, cover: open, use, Escape, where focus goes, a short viewport such as `[1280, 600]`, and a resize while open.
 
 FE package without a demo page: run `nune check` only. Every browser criterion is needs-human, reason "no demo page".
 
@@ -58,8 +72,8 @@ Done when: every criterion has a nune result or a needs-human reason.
 | --- | --- |
 | Minimal | `nune check` only |
 | Low | Plus `nune page` on the one affected page, default widths |
-| Moderate | Plus `nune page --full` on every page that shows the changed components. Baseline first |
-| High | Plus `--baseline` before the change and `--compare` after, and a written test plan for Gate 2 |
+| Moderate | Plus `nune page --compare --full` on every page that shows the changed components. Baseline first. Steps for every changed interaction |
+| High | Plus steps at mobile and desktop widths for every journey through the change, and a written test plan for Gate 2 |
 
 See `references/reading-results.md` for how to read the fields and what counts as a failure.
 
@@ -79,7 +93,7 @@ One line per criterion in chat:
 AC1 PASS    nune page /listing --full: status 200, no console errors, axe clean at 375 and 1280
 AC2 ISSUES  /listing 375: overflowX true. screenshot ~/.nune/runs/site/PROJ-1/listing-375.png
 AC3 BLOCKED nune page exit 3, site not reachable
-AC4 needs-human  logged-in view, no login support yet
+AC4 needs-human  confirmation email, sent by a third party
 ```
 
 PASS needs a passing nune result. ISSUES needs the failing check and a path. BLOCKED needs the exit code or reason. End with a count of each and anything unverified.
