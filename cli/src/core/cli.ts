@@ -1,17 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 import { parseArgs, UsageError } from './args.js';
-import { HOUSE_RULES, lastLines, runChecks } from './check.js';
+import { HOUSE_RULES, lastLines, runChecks } from '../checks/check.js';
 import { ConfigError, nuneHome, resolveProject } from './config.js';
-import { exportConfig, runConfigCompare } from './configsync.js';
-import { assertSafeDrush, checkEnv, drush, fixEnv } from './drupal.js';
-import { createFixtures, parseFixtures, removeFixtures } from './fixtures.js';
+import { exportConfig, runConfigCompare } from '../backends/drupal/configsync.js';
+import { assertSafeDrush, checkEnv, drush, fixEnv } from '../backends/drupal/drupal.js';
+import { createFixtures, parseFixtures, removeFixtures } from '../backends/drupal/fixtures.js';
 import { GuardrailError } from './guard.js';
 import { runInit } from './init.js';
 import { capEnvelope, pretty, type Envelope } from './output.js';
-import { resolveTarget, runPage, UnreachableError } from './page.js';
+import { resolveTarget, runPage, UnreachableError } from '../browser/page.js';
 import { addStamp, readState, runDirFor, stageReport, startRun, stopRun, unmarkedStages } from './state.js';
-import { parseSteps } from './steps.js';
+import { parseSteps } from '../browser/steps.js';
 
 const COMMANDS = ['start', 'stop', 'active', 'stage', 'times', 'check', 'page', 'env', 'seed', 'unseed', 'config', 'drush'];
 const PAGE_USAGE = 'nune page <name, /path or @fixture> [--full] [--widths 375,1280] [--baseline | --compare] [--steps file.yml] [--as user] [--mask "a,b"] [--tolerance 0.001] [--ac id]';

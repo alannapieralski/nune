@@ -1,6 +1,6 @@
 import type { Locator, Page } from 'playwright-core';
 import { parse } from 'yaml';
-import { UsageError } from './args.js';
+import { UsageError } from '../core/args.js';
 import { findCssMismatch } from './expect-css.js';
 
 export interface Expectation {

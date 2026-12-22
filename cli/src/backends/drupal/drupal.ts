@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-import { UsageError } from './args.js';
-import { ConfigError, type ProjectConfig } from './config.js';
-import { GuardrailError, isLocalUrl } from './guard.js';
+import { UsageError } from '../../core/args.js';
+import { ConfigError, type ProjectConfig } from '../../core/config.js';
+import { GuardrailError, isLocalUrl } from '../../core/guard.js';
 
 export interface CommandResult { code: number; stdout: Buffer; stderr: string }
 export interface EnvCheck { name: string; ok: boolean; detail: string; fix?: string }

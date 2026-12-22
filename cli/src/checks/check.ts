@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { extname, relative } from 'node:path';
-import type { CheckDef, ProjectConfig } from './config.js';
-import { addedLines, changedFiles, filterToCwd, type AddedLines } from './git.js';
-import { isSecretPath } from './guard.js';
+import type { CheckDef, ProjectConfig } from '../core/config.js';
+import { addedLines, changedFiles, filterToCwd, type AddedLines } from '../core/git.js';
+import { isSecretPath } from '../core/guard.js';
 import { lintChanged, rulesFor } from './lint.js';
 
 export interface CheckError { file: string; line: number; rule: string; message: string }

@@ -5,11 +5,11 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { launchBrowser } from './browser.js';
-import { loginLink } from './drupal.js';
-import { readFixtures } from './fixtures.js';
+import { loginLink } from '../backends/drupal/drupal.js';
+import { readFixtures } from '../backends/drupal/fixtures.js';
 import { runSteps, type Step, type StepOutcome } from './steps.js';
-import { ConfigError, type ProjectConfig } from './config.js';
-import { GuardrailError, hostOf, isAnalyticsHost, isLocalHost, isLocalUrl } from './guard.js';
+import { ConfigError, type ProjectConfig } from '../core/config.js';
+import { GuardrailError, hostOf, isAnalyticsHost, isLocalHost, isLocalUrl } from '../core/guard.js';
 
 export class UnreachableError extends Error {}
 

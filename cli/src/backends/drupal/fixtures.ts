@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { UsageError } from './args.js';
-import { ConfigError, type ProjectConfig } from './config.js';
+import { UsageError } from '../../core/args.js';
+import { ConfigError, type ProjectConfig } from '../../core/config.js';
 import { drush } from './drupal.js';
 
 export interface FixtureSpec { name: string; type: string; bundle?: string; fields: Record<string, unknown> }

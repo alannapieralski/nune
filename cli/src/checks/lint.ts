@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 import type { CheckError } from './check.js';
-import { ConfigError, type ProjectConfig, type RuleDef } from './config.js';
-import type { AddedLines } from './git.js';
+import { ConfigError, type ProjectConfig, type RuleDef } from '../core/config.js';
+import type { AddedLines } from '../core/git.js';
 
 interface Rule { name: string; ext: string[]; message: string; find: (text: string) => number[] }
 

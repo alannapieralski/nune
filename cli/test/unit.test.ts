@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { matchProject } from '../src/config.js';
-import { changedFiles, filterToCwd, mainRepoRoot } from '../src/git.js';
-import { isAnalyticsHost, isLocalUrl, isSecretPath } from '../src/guard.js';
-import { CAP, capEnvelope, type Envelope } from '../src/output.js';
-import { parseErrors, stripAnsi } from '../src/check.js';
+import { matchProject } from '../src/core/config.js';
+import { changedFiles, filterToCwd, mainRepoRoot } from '../src/core/git.js';
+import { isAnalyticsHost, isLocalUrl, isSecretPath } from '../src/core/guard.js';
+import { CAP, capEnvelope, type Envelope } from '../src/core/output.js';
+import { parseErrors, stripAnsi } from '../src/checks/check.js';
 import { gitRepo, tmp } from './helpers.js';
 import { existsSync, readFileSync } from 'node:fs';
 

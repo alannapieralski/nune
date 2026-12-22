@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { chmodSync } from 'node:fs';
 await build({
-  entryPoints: ['src/cli.ts'],
+  entryPoints: ['src/core/cli.ts'],
   outfile: 'dist/nune.js',
   bundle: true,
   platform: 'node',

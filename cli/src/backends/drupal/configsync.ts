@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { UsageError } from './args.js';
-import { ConfigError, type ProjectConfig } from './config.js';
+import { UsageError } from '../../core/args.js';
+import { ConfigError, type ProjectConfig } from '../../core/config.js';
 import { drush, runInContainer } from './drupal.js';
 
 export type ConfigChange = 'added' | 'changed' | 'deleted';

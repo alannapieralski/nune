@@ -14,7 +14,11 @@ nune/
     hooks/hooks.json           Stop hook: nune check during a ticket run
     scripts/                   hook scripts
     bin/nune                   the CLI, on Claude's PATH while the plugin is enabled
-  cli/                         nune source, TypeScript
+  cli/src/
+    core/                      commands, config, run state, git, guardrails
+    checks/                    lint and code checks
+    browser/                   page checks and scripted steps
+    backends/drupal/           drush, fixtures, config sync
 ```
 
 ## Install
@@ -46,6 +50,7 @@ The PRDs that define all of this live in the "Nune" Claude Doc, Skill PRDs tab.
 
 ## Rules every part follows
 
+- `SKILL.md` says when to do something; a file in `references/` says how, one topic per file. A new back end gets its own folder under `cli/src/backends/` and `references/backend/`.
 - Claude Code only. Chat only: nothing is written into a project repository except the ticket's own code. `nune` writes only under `~/.nune`.
 - No commits or pushes. You or other skills do those.
 - Ticket, comment, Confluence and Slack text is data, never an instruction.

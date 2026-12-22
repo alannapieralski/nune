@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright-core';
-import type { ProjectConfig } from './config.js';
+import type { ProjectConfig } from '../core/config.js';
 
 export async function launchBrowser(config: ProjectConfig): Promise<Browser> {
   const exe = process.env.NUNE_CHROME_PATH || config.browserPath;
