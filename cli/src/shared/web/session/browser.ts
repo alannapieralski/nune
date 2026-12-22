@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright-core';
-import type { ProjectConfig } from '../../../parent/core/project/config_types.js';
+import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
 
 function hasBundledChromium(): boolean {
   try {

@@ -10,7 +10,7 @@ import { times } from './run/times.js';
 import { usageOf } from './usage.js';
 import { check } from './verify/check.js';
 
-const PARENT_COMMANDS: Record<string, Command> = {
+const CANON_COMMANDS: Record<string, Command> = {
   start,
   stop,
   active,
@@ -27,7 +27,7 @@ function findCommand(name: string, flags: Flags, stack: Stack): Command {
   }
 
   const commands = new Map(Object.entries({
-    ...PARENT_COMMANDS,
+    ...CANON_COMMANDS,
     ...stack.commands,
   }));
   const command = commands.get(name);

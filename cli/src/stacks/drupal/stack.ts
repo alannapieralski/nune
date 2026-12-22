@@ -1,5 +1,5 @@
 import { createPageCommand, PAGE_ARGUMENTS, PAGE_FLAGS_WITH_VALUE } from '../../shared/web/commands/page.js';
-import type { Stack } from '../../parent/core/stack.js';
+import type { Stack } from '../../canon/core/stack.js';
 import type { WebSite } from '../../shared/web/web_site.js';
 import { config } from './commands/config.js';
 import { drush } from './commands/drush.js';

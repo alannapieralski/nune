@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ConfigError } from '../../../parent/core/errors.js';
-import { ERROR_TEXT_LENGTH } from '../../../parent/core/limits.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
+import { ConfigError } from '../../../canon/core/errors.js';
+import { ERROR_TEXT_LENGTH } from '../../../canon/core/limits.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
 import { runDrush, runInContainer } from '../drush/drush.js';
 
 const CONTAINER_EXPORT_DIR = '/tmp/nune-config-export';

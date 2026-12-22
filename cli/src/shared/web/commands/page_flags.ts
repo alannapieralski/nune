@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
-import { textFlag, type Flags } from '../../../parent/core/args.js';
-import { UsageError } from '../../../parent/core/errors.js';
-import type { ProjectConfig } from '../../../parent/core/project/config_types.js';
-import { DEFAULT_FULL_WIDTHS, DEFAULT_WIDTHS } from '../../../parent/core/project/defaults.js';
+import { textFlag, type Flags } from '../../../canon/core/args.js';
+import { UsageError } from '../../../canon/core/errors.js';
+import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
+import { DEFAULT_FULL_WIDTHS, DEFAULT_WIDTHS } from '../../../canon/core/project/defaults.js';
 import type { PageMode, PageRequest } from '../page/page_request.js';
 import { isViewportSide, MAX_SIDE, MIN_SIDE } from '../page/viewport.js';
 import { parseSteps } from '../steps/steps.js';
-import { readInputFile } from '../../../parent/commands/command_input.js';
+import { readInputFile } from '../../../canon/commands/command_input.js';
 
 function readMode(flags: Flags): PageMode {
   if (flags.baseline && flags.compare) {

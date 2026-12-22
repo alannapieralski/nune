@@ -116,8 +116,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/parent/**/*.ts'],
-    rules: layerRule(['**/shared/**', '**/stacks/**'], 'The parent knows nothing about shared layers or stacks.'),
+    files: ['src/canon/**/*.ts'],
+    rules: layerRule(['**/shared/**', '**/stacks/**'], 'Canon knows nothing about shared layers or stacks.'),
   },
   {
     files: ['src/shared/**/*.ts'],

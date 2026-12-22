@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from 'playwright-core';
-import { messageOf } from '../../../parent/core/errors.js';
+import { messageOf } from '../../../canon/core/errors.js';
 import { runAxe } from '../audit/axe.js';
 import { guardRequests } from '../session/request_guard.js';
 import { runSteps, type Step } from '../steps/steps.js';

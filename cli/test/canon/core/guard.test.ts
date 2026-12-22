@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAnalyticsHost, isLocalUrl, isSecretPath } from '../../../src/parent/core/guard.js';
+import { isAnalyticsHost, isLocalUrl, isSecretPath } from '../../../src/canon/core/guard.js';
 
 describe('isLocalUrl', () => {
   it.each([

@@ -1,5 +1,5 @@
 import type { Locator, Page } from 'playwright-core';
-import { isRecord } from '../../../parent/core/data/record.js';
+import { isRecord } from '../../../canon/core/data/record.js';
 import { isViewportSide } from '../page/viewport.js';
 import { expectSoon, isExpectation } from './expectation.js';
 

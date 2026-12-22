@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { readTextOrNull } from '../../../parent/core/data/files.js';
+import { readTextOrNull } from '../../../canon/core/data/files.js';
 
 const DRUPAL_MENTION = /drupal/i;
 

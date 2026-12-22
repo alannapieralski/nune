@@ -1,6 +1,6 @@
 import { parse } from 'yaml';
-import { isRecord } from '../../../parent/core/data/record.js';
-import { UsageError } from '../../../parent/core/errors.js';
+import { isRecord } from '../../../canon/core/data/record.js';
+import { UsageError } from '../../../canon/core/errors.js';
 
 type FixtureSpec = {
   name: string;

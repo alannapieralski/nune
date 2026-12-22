@@ -1,5 +1,5 @@
-import { isRecord } from '../../../parent/core/data/record.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
+import { isRecord } from '../../../canon/core/data/record.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
 import { askDrush } from '../drush/drush.js';
 import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
 

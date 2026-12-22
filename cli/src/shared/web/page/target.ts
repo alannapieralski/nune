@@ -1,8 +1,8 @@
-import { ConfigError, GuardrailError } from '../../../parent/core/errors.js';
-import { hostOf, isHttpUrl, isLocalUrl } from '../../../parent/core/guard.js';
-import type { ProjectConfig } from '../../../parent/core/project/config_types.js';
+import { ConfigError, GuardrailError } from '../../../canon/core/errors.js';
+import { hostOf, isHttpUrl, isLocalUrl } from '../../../canon/core/guard.js';
+import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
 import type { WebSite } from '../web_site.js';
-import { TRAILING_SLASHES } from '../../../parent/core/text/text.js';
+import { TRAILING_SLASHES } from '../../../canon/core/text/text.js';
 
 type Target = {
   url: string;

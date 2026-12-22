@@ -1,6 +1,6 @@
-import { ERROR_TEXT_LENGTH } from '../../../parent/core/limits.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import type { FixtureRecord } from '../../../parent/core/stack.js';
+import { ERROR_TEXT_LENGTH } from '../../../canon/core/limits.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import type { FixtureRecord } from '../../../canon/core/stack.js';
 import { runDrush } from '../drush/drush.js';
 
 type ScriptMessages = {

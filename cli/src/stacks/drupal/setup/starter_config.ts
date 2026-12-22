@@ -1,5 +1,5 @@
 import { guessContainer } from './container.js';
-import type { StarterConfig } from '../../../parent/core/stack.js';
+import type { StarterConfig } from '../../../canon/core/stack.js';
 
 const PHP_EXTENSIONS = '[php, module, install, theme]';
 

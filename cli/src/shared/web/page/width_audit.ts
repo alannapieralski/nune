@@ -1,8 +1,8 @@
 import type { Browser, BrowserContext } from 'playwright-core';
-import { messageOf, UnreachableError } from '../../../parent/core/errors.js';
-import { MS_PER_SECOND } from '../../../parent/core/limits.js';
-import { allowsAnyCertificate } from '../../../parent/core/project/config.js';
-import type { ProjectConfig } from '../../../parent/core/project/config_types.js';
+import { messageOf, UnreachableError } from '../../../canon/core/errors.js';
+import { MS_PER_SECOND } from '../../../canon/core/limits.js';
+import { allowsAnyCertificate } from '../../../canon/core/project/config.js';
+import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
 import { closeQuietly } from '../session/close.js';
 import type { Session } from '../session/session.js';
 import { AUDIT_ERROR_LENGTH, inspectPage, type AuditedWidth, type Inspection } from './inspect_page.js';

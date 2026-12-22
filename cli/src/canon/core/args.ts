@@ -12,7 +12,7 @@ type Flag = {
 
 const FLAG_PREFIX = '--';
 const PRETTY_FLAG = '--pretty';
-const PARENT_FLAGS_WITH_VALUE = ['name', 'only'];
+const CANON_FLAGS_WITH_VALUE = ['name', 'only'];
 
 function splitFlag(argument: string): Flag {
   const flag = argument.slice(FLAG_PREFIX.length);
@@ -53,7 +53,7 @@ function readFlagValue({ name, value }: Flag, remaining: string[], flagsWithValu
 }
 
 function parseArgs(commandLineArguments: string[], stackFlagsWithValue: string[] = []): ParsedArgs {
-  const flagsWithValue = new Set([...PARENT_FLAGS_WITH_VALUE, ...stackFlagsWithValue]);
+  const flagsWithValue = new Set([...CANON_FLAGS_WITH_VALUE, ...stackFlagsWithValue]);
   const positional: string[] = [];
   const flags: Flags = {};
   const remaining = [...commandLineArguments];

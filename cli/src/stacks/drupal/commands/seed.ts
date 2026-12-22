@@ -1,8 +1,8 @@
 import { join, resolve } from 'node:path';
-import { readInputFile, requireRun } from '../../../parent/commands/command_input.js';
-import type { CommandInput, CommandOutcome } from '../../../parent/core/command.js';
-import { EXIT } from '../../../parent/core/errors.js';
-import type { FixtureRecord } from '../../../parent/core/stack.js';
+import { readInputFile, requireRun } from '../../../canon/commands/command_input.js';
+import type { CommandInput, CommandOutcome } from '../../../canon/core/command.js';
+import { EXIT } from '../../../canon/core/errors.js';
+import type { FixtureRecord } from '../../../canon/core/stack.js';
 import { createFixtures } from '../fixtures/fixtures.js';
 import { parseFixtures } from '../fixtures/parse.js';
 

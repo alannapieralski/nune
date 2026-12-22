@@ -1,4 +1,4 @@
-import type { Project } from '../../parent/core/project/config_types.js';
+import type { Project } from '../../canon/core/project/config_types.js';
 
 type WebSite = {
   createLoginLink: (project: Project, user: string) => string;

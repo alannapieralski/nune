@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { capEnvelope } from '../../../src/parent/core/report/cap.js';
-import { pretty } from '../../../src/parent/core/report/pretty.js';
-import { type Envelope } from '../../../src/parent/core/report/report.js';
+import { capEnvelope } from '../../../src/canon/core/report/cap.js';
+import { pretty } from '../../../src/canon/core/report/pretty.js';
+import { type Envelope } from '../../../src/canon/core/report/report.js';
 import { makeTempDir } from '../../support/paths.js';
 
 const FOUR_KILOBYTES = 4096;

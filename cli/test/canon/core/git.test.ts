@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { addedLines, changedFiles, filterToCwd } from '../../../src/parent/core/git/changes.js';
-import { mainRepoRoot } from '../../../src/parent/core/git/git.js';
+import { addedLines, changedFiles, filterToCwd } from '../../../src/canon/core/git/changes.js';
+import { mainRepoRoot } from '../../../src/canon/core/git/git.js';
 import { makeTempDir } from '../../support/paths.js';
 import { TestProject } from '../../support/project.js';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseArgs } from '../../../src/parent/core/args.js';
-import { UsageError } from '../../../src/parent/core/errors.js';
+import { parseArgs } from '../../../src/canon/core/args.js';
+import { UsageError } from '../../../src/canon/core/errors.js';
 
 describe('parseArgs', () => {
   it('separates positional arguments from flags', () => {

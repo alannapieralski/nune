@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { readTextOrNull } from '../../../parent/core/data/files.js';
-import { ConfigError, UsageError } from '../../../parent/core/errors.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
+import { readTextOrNull } from '../../../canon/core/data/files.js';
+import { ConfigError, UsageError } from '../../../canon/core/errors.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
 import { drupalConfig } from '../config_types.js';
 import { AFTER_FOLDER, baselineDir, exportConfig, listYamlFiles, YAML_SUFFIX } from './export.js';
 import { CONFLICT, wantedInSync, type ConfigVersions } from './merge.js';

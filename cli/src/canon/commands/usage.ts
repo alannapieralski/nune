@@ -1,6 +1,6 @@
 import type { Stack } from '../core/stack.js';
 
-const PARENT_USAGE = [
+const CANON_USAGE = [
   'init',
   'start <KEY>',
   'stop [--keep-fixtures]',
@@ -11,7 +11,7 @@ const PARENT_USAGE = [
 ];
 
 function usageOf(stack: Stack): string {
-  const commands = [...PARENT_USAGE, ...stack.usage].join(' | ');
+  const commands = [...CANON_USAGE, ...stack.usage].join(' | ');
 
   return `nune ${commands}  (add --pretty for text)`;
 }

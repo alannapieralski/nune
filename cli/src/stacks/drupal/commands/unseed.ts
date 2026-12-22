@@ -1,5 +1,5 @@
-import type { CommandInput, CommandOutcome } from '../../../parent/core/command.js';
-import { EXIT } from '../../../parent/core/errors.js';
+import type { CommandInput, CommandOutcome } from '../../../canon/core/command.js';
+import { EXIT } from '../../../canon/core/errors.js';
 import { removeFixtures } from '../fixtures/fixtures.js';
 
 function unseed({ project, reportDir }: CommandInput): CommandOutcome {

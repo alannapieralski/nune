@@ -1,8 +1,8 @@
 import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { ERROR_TEXT_LENGTH } from '../../../parent/core/limits.js';
-import { allowsAnyCertificate } from '../../../parent/core/project/config.js';
-import type { ProjectConfig } from '../../../parent/core/project/config_types.js';
+import { ERROR_TEXT_LENGTH } from '../../../canon/core/limits.js';
+import { allowsAnyCertificate } from '../../../canon/core/project/config.js';
+import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
 import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
 
 type SiteResponse = {

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { DEFAULT_TOLERANCE } from '../../../parent/core/project/defaults.js';
+import { DEFAULT_TOLERANCE } from '../../../canon/core/project/defaults.js';
 import type { AuditedWidth } from '../page/inspect_page.js';
 import type { WidthFiles } from '../page/page_files.js';
 import { hasLoaded, type WidthResult } from '../page/width_result.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assertSafeDrush } from '../../../src/stacks/drupal/drush/drush.js';
-import { GuardrailError } from '../../../src/parent/core/errors.js';
+import { GuardrailError } from '../../../src/canon/core/errors.js';
 
 describe('assertSafeDrush', () => {
   it.each([

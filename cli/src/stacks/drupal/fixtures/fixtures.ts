@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { writeJsonFile } from '../../../parent/core/data/files.js';
-import { ConfigError } from '../../../parent/core/errors.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import { NOTHING_REMOVED, type FixtureRecord, type FixtureRemoval } from '../../../parent/core/stack.js';
+import { writeJsonFile } from '../../../canon/core/data/files.js';
+import { ConfigError } from '../../../canon/core/errors.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import { NOTHING_REMOVED, type FixtureRecord, type FixtureRemoval } from '../../../canon/core/stack.js';
 import createEntities from './create_entities.php';
 import type { FixtureSpec } from './parse.js';
 import removeEntities from './remove_entities.php';

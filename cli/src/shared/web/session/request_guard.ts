@@ -1,5 +1,5 @@
 import type { BrowserContext, Request, Route } from 'playwright-core';
-import { hostOf, isAnalyticsHost, isLocalHost } from '../../../parent/core/guard.js';
+import { hostOf, isAnalyticsHost, isLocalHost } from '../../../canon/core/guard.js';
 
 const READ_ONLY_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 const EVERY_REQUEST = '**/*';

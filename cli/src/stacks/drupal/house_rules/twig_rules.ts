@@ -1,5 +1,5 @@
-import { findPattern } from '../../../parent/checks/house_rules/rule.js';
-import type { HouseRule } from '../../../parent/core/stack.js';
+import { findPattern } from '../../../canon/checks/house_rules/rule.js';
+import type { HouseRule } from '../../../canon/core/stack.js';
 
 const TWIG_INCLUDE = /\{%-?\s*(?:include|embed)\b[\s\S]*?%\}/g;
 const ENDS_WITH_ONLY = /\bonly\s*-?%\}$/;

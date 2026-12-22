@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import { ConfigError, GuardrailError, UsageError } from '../../../parent/core/errors.js';
-import { isLocalUrl } from '../../../parent/core/guard.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import { lastLineOf } from '../../../parent/core/text/text.js';
+import { ConfigError, GuardrailError, UsageError } from '../../../canon/core/errors.js';
+import { isLocalUrl } from '../../../canon/core/guard.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import { lastLineOf } from '../../../canon/core/text/text.js';
 import { baselineDir } from '../config_sync/export.js';
 import { runDrush } from '../drush/drush.js';
 import { checkBoot, checkConfig, checkSearch, checkUpdates, searchIndexes } from './drush_checks.js';

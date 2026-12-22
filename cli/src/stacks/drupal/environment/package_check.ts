@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import { lastLineOf } from '../../../parent/core/text/text.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import { lastLineOf } from '../../../canon/core/text/text.js';
 import { runInContainer } from '../drush/drush.js';
 import { COMPOSER_INSTALL_FIX, type EnvCheck } from './env_check.js';
 

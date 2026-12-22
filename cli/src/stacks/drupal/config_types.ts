@@ -1,4 +1,4 @@
-import type { Project, ProjectConfig } from '../../parent/core/project/config_types.js';
+import type { Project, ProjectConfig } from '../../canon/core/project/config_types.js';
 
 type DrupalConfig = ProjectConfig & {
   container?: string;

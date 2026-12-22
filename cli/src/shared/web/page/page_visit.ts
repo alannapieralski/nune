@@ -1,5 +1,5 @@
 import type { Page, Response } from 'playwright-core';
-import { messageOf, UnreachableError } from '../../../parent/core/errors.js';
+import { messageOf, UnreachableError } from '../../../canon/core/errors.js';
 
 const PAGE_TIMEOUT_MS = 60_000;
 const NETWORK_IDLE_TIMEOUT_MS = 5000;

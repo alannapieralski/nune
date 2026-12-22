@@ -1,6 +1,6 @@
-import type { CommandInput, CommandOutcome } from '../../../parent/core/command.js';
-import { EXIT, UsageError } from '../../../parent/core/errors.js';
-import { lastLines } from '../../../parent/core/text/text.js';
+import type { CommandInput, CommandOutcome } from '../../../canon/core/command.js';
+import { EXIT, UsageError } from '../../../canon/core/errors.js';
+import { lastLines } from '../../../canon/core/text/text.js';
 import { assertSafeDrush, runDrush } from '../drush/drush.js';
 
 const STDOUT_LINES = 40;

@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { ConfigError, GuardrailError } from '../../../parent/core/errors.js';
-import { COMMAND_NOT_RUN_EXIT_CODE, MAX_OUTPUT_BYTES } from '../../../parent/core/limits.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import { lastLineOf } from '../../../parent/core/text/text.js';
+import { ConfigError, GuardrailError } from '../../../canon/core/errors.js';
+import { COMMAND_NOT_RUN_EXIT_CODE, MAX_OUTPUT_BYTES } from '../../../canon/core/limits.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import { lastLineOf } from '../../../canon/core/text/text.js';
 import { drupalConfig } from '../config_types.js';
 
 type CommandResult = {

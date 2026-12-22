@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core';
-import { isRecord } from '../../../parent/core/data/record.js';
-import { firstLineOf } from '../../../parent/core/text/text.js';
+import { isRecord } from '../../../canon/core/data/record.js';
+import { firstLineOf } from '../../../canon/core/text/text.js';
 import { ELEMENT_CHECKS, type Expectation } from './element_checks.js';
 
 const POLL_INTERVAL_MS = 100;

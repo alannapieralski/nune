@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { lintText, rulesFor } from '../../../src/parent/checks/house_rules/lint.js';
-import type { ProjectConfig } from '../../../src/parent/core/project/config_types.js';
+import { lintText, rulesFor } from '../../../src/canon/checks/house_rules/lint.js';
+import type { ProjectConfig } from '../../../src/canon/core/project/config_types.js';
 import { TWIG_HOUSE_RULES } from '../../../src/stacks/drupal/house_rules/twig_rules.js';
-import { ConfigError } from '../../../src/parent/core/errors.js';
+import { ConfigError } from '../../../src/canon/core/errors.js';
 
 function project(config: Partial<ProjectConfig>): ProjectConfig {
   return {

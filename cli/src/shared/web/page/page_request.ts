@@ -1,4 +1,4 @@
-import type { Project } from '../../../parent/core/project/config_types.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
 import type { Step } from '../steps/steps.js';
 import type { WebSite } from '../web_site.js';
 import type { Target } from './target.js';

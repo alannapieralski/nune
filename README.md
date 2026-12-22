@@ -16,7 +16,7 @@ nune/
     bin/nune                   the CLI, on Claude's PATH while the plugin is enabled
   cli/src/
     cli.ts                     starting point: runs one command for the chosen stack, prints the report
-    parent/                    true for any project; imports neither shared nor stacks
+    canon/                     what every project shares; imports neither shared nor stacks
       commands/                command line, then run/, verify/ and setup/ commands
       checks/                  runner/, errors/ parsing, house_rules/ engine
       core/                    errors, guardrails, reports, project config, runs, git, the Stack contract

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveTarget } from '../../../src/shared/web/page/target.js';
-import { ConfigError, GuardrailError } from '../../../src/parent/core/errors.js';
+import { ConfigError, GuardrailError } from '../../../src/canon/core/errors.js';
 import { makeTempDir } from '../../support/paths.js';
 
 const config = {

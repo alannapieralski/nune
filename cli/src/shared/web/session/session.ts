@@ -1,7 +1,7 @@
 import type { Browser, BrowserContext } from 'playwright-core';
-import { ConfigError } from '../../../parent/core/errors.js';
-import { allowsAnyCertificate } from '../../../parent/core/project/config.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
+import { ConfigError } from '../../../canon/core/errors.js';
+import { allowsAnyCertificate } from '../../../canon/core/project/config.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
 import type { WebSite } from '../web_site.js';
 import { closeQuietly } from './close.js';
 

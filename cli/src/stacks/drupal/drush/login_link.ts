@@ -1,7 +1,7 @@
-import { ConfigError, GuardrailError } from '../../../parent/core/errors.js';
-import { isHttpUrl, isLocalUrl } from '../../../parent/core/guard.js';
-import type { Project } from '../../../parent/core/project/config_types.js';
-import { lastLineOf } from '../../../parent/core/text/text.js';
+import { ConfigError, GuardrailError } from '../../../canon/core/errors.js';
+import { isHttpUrl, isLocalUrl } from '../../../canon/core/guard.js';
+import type { Project } from '../../../canon/core/project/config_types.js';
+import { lastLineOf } from '../../../canon/core/text/text.js';
 import { runDrush } from './drush.js';
 
 function createLoginLink(project: Project, user: string): string {

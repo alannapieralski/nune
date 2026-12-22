@@ -1,11 +1,11 @@
-import { listFlag, textFlag } from '../../../parent/core/args.js';
-import type { Command, CommandInput, CommandOutcome } from '../../../parent/core/command.js';
-import { EXIT, UsageError } from '../../../parent/core/errors.js';
+import { listFlag, textFlag } from '../../../canon/core/args.js';
+import type { Command, CommandInput, CommandOutcome } from '../../../canon/core/command.js';
+import { EXIT, UsageError } from '../../../canon/core/errors.js';
 import { runPage } from '../page/page.js';
 import type { PageMode, PageRequest } from '../page/page_request.js';
 import { resolveTarget } from '../page/target.js';
 import type { WidthResult } from '../page/width_result.js';
-import { failuresIn } from '../../../parent/commands/command_input.js';
+import { failuresIn } from '../../../canon/commands/command_input.js';
 import type { WebSite } from '../web_site.js';
 import { readMode, readSteps, readTolerance, readWidths } from './page_flags.js';
 

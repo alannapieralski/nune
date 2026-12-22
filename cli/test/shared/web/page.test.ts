@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ProjectConfig } from '../../../src/parent/core/project/config_types.js';
+import type { ProjectConfig } from '../../../src/canon/core/project/config_types.js';
 import { DrupalProject } from '../../support/drupal_project.js';
 import { TestProject } from '../../support/project.js';
 import { TestSite, unusedUrl } from '../../support/site.js';

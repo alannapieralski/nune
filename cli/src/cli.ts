@@ -1,5 +1,5 @@
-import { isPretty, runCommandLine } from './parent/commands/run_command_line.js';
-import { printReport } from './parent/core/report/print_report.js';
+import { isPretty, runCommandLine } from './canon/commands/run_command_line.js';
+import { printReport } from './canon/core/report/print_report.js';
 import { drupalStack } from './stacks/drupal/stack.js';
 
 const FIRST_USER_ARGUMENT = 2;

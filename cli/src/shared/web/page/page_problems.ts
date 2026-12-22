@@ -1,5 +1,5 @@
 import type { ConsoleMessage, Page, Request, Response } from 'playwright-core';
-import { hostOf, isAnalyticsHost } from '../../../parent/core/guard.js';
+import { hostOf, isAnalyticsHost } from '../../../canon/core/guard.js';
 
 type PageProblems = {
   consoleErrors: string[];

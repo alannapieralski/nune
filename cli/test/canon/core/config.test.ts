@@ -1,6 +1,6 @@
 import { homedir } from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { matchProject } from '../../../src/parent/core/project/config.js';
+import { matchProject } from '../../../src/canon/core/project/config.js';
 import { makeTempDir } from '../../support/paths.js';
 
 describe('matchProject', () => {

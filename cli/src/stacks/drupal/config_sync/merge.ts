@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ConfigError } from '../../../parent/core/errors.js';
+import { ConfigError } from '../../../canon/core/errors.js';
 
 type ConfigVersions = {
   before: string | null;

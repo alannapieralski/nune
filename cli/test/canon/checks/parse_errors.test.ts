@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseErrors } from '../../../src/parent/checks/errors/parse_errors.js';
-import { lastLines, stripAnsi } from '../../../src/parent/core/text/text.js';
+import { parseErrors } from '../../../src/canon/checks/errors/parse_errors.js';
+import { lastLines, stripAnsi } from '../../../src/canon/core/text/text.js';
 
 describe('parseErrors', () => {
   it.each([

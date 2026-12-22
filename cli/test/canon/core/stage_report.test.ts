@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stageMinutes } from '../../../src/parent/core/run/stage_report.js';
+import { stageMinutes } from '../../../src/canon/core/run/stage_report.js';
 
 describe('stageMinutes', () => {
   it('adds up repeated stages and leaves out the time a run was stopped', () => {

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ProjectConfig } from '../../../src/parent/core/project/config_types.js';
+import type { ProjectConfig } from '../../../src/canon/core/project/config_types.js';
 import { TestProject } from '../../support/project.js';
 import { TestSite } from '../../support/site.js';
 

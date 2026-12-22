@@ -1,8 +1,8 @@
 import type { Page } from 'playwright-core';
 import { parse } from 'yaml';
-import { isRecord } from '../../../parent/core/data/record.js';
-import { UsageError } from '../../../parent/core/errors.js';
-import { firstLineOf } from '../../../parent/core/text/text.js';
+import { isRecord } from '../../../canon/core/data/record.js';
+import { UsageError } from '../../../canon/core/errors.js';
+import { firstLineOf } from '../../../canon/core/text/text.js';
 import { ELEMENT_EXPECTATIONS } from './expectation.js';
 import { STEP_PARSERS, STEP_TIMEOUT_MS, type RunStep } from './parsers.js';
 
