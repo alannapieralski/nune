@@ -12,7 +12,7 @@ Review the uncommitted diff against the base branch (`git diff <base>` plus untr
 
 Look for bugs, logic errors, security problems and performance problems. Check the diff against the brief's criteria. Run read-only commands (typecheck, single tests, `git`, `grep`) to prove what you claim. Do not repeat a check in `evidence.md` unless you doubt it.
 
-When the diff changes something a user clicks, types or opens, look for the states the evidence missed: Escape, focus after close, a short viewport, a resize while open, empty and very long content. Prove a fault with `nune page <page> --steps <file>`, with the steps file in a temporary folder. The format is in `${CLAUDE_PLUGIN_ROOT}/skills/verify-site/references/steps-and-fixtures.md`. For back-end changes, look at cache tags and contexts, access checks, escaping, and what happens to existing content.
+When the diff changes something a user clicks, types or opens, look for the states the evidence missed: Escape, focus after close, a short viewport, a resize while open, empty and very long content. Prove a fault with `nune page <page> --steps <file>`, or your own Playwright script against the local site when steps cannot express it. Keep either file in a temporary folder. The format is in `${CLAUDE_PLUGIN_ROOT}/skills/verify-site/references/steps-and-fixtures.md`. For back-end changes, look at cache tags and contexts, access checks, escaping, and what happens to existing content.
 
 If your brief asks for a quick pass, read the diff for obvious bugs only. Skip the hunt for missed states.
 

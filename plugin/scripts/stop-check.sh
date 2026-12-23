@@ -14,6 +14,9 @@ if command -v node >/dev/null 2>&1; then
   [ "$active" = "true" ] && exit 0
 fi
 
+# Keeps this hook out of `nune usage`, which counts what Claude chose to run.
+export NUNE_USAGE=off
+
 command -v nune >/dev/null 2>&1 || exit 0
 nune active >/dev/null 2>&1 || exit 0
 

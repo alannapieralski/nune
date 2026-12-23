@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { readTextOrNull } from '../core/data/files.js';
 import { UsageError } from '../core/errors.js';
 import type { RunState } from '../core/run/run.js';
@@ -8,6 +10,17 @@ function requireRun(run: RunState | null, reason = ''): RunState {
   }
 
   return run;
+}
+
+/** The file in the current folder, else in the run folder. */
+function findInputFile(fileName: string, runDir: string): string {
+  const path = resolve(process.cwd(), fileName);
+
+  if (existsSync(path)) {
+    return path;
+  }
+
+  return resolve(runDir, fileName);
 }
 
 function readInputFile(path: string, kind: string): string {
@@ -28,6 +41,7 @@ function failuresIn<Result extends {
 
 export {
   failuresIn,
+  findInputFile,
   readInputFile,
   requireRun,
 };

@@ -20,6 +20,9 @@ const SHORTEST_ABBREVIATION = 2;
 const DRUSH_PATH = 'vendor/bin/drush';
 const WHITESPACE = /\s+/;
 const SITE_ALIAS = /^@[\w.-]+$/;
+const OPTION_PREFIX = '-';
+const OPTIONS_WITH_VALUE = new Set(['--root', '-r', '--uri', '-l', '--define', '-D']);
+const AFTER_REFUSAL = 'Ask the user if the database really has to change. To read data, use `nune drush php:eval` with an entity or database query.';
 
 const REFUSED_COMMANDS = new Set([
   'sql:cli',
@@ -36,6 +39,8 @@ const REFUSED_COMMANDS = new Set([
   'sql-sync',
   'sql:dump',
   'sql-dump',
+  'config:pull',
+  'cpull',
   'core:rsync',
   'core-rsync',
   'rsync',
@@ -58,21 +63,31 @@ function abbreviates(argument: string, command: string): boolean {
   return commandParts.every((part, index) => part.startsWith(typedParts[index] ?? ''));
 }
 
-function isRefused(argument: string): boolean {
-  const isRefusedCommand = [...REFUSED_COMMANDS].some((command) => abbreviates(argument, command));
+/** The command drush would run, or the site alias in front of it. */
+function commandIn(args: string[]): string | undefined {
+  return args.find((argument, index) => {
+    const isOptionValue = OPTIONS_WITH_VALUE.has(args[index - 1] ?? '');
 
-  return isRefusedCommand || SITE_ALIAS.test(argument);
+    return !argument.startsWith(OPTION_PREFIX) && !isOptionValue;
+  });
+}
+
+function isRefused(command: string): boolean {
+  const isRefusedCommand = [...REFUSED_COMMANDS].some((refused) => abbreviates(command, refused));
+
+  return isRefusedCommand || SITE_ALIAS.test(command);
 }
 
 function assertSafeDrush(args: string[]): void {
-  const refused = args.find(isRefused);
+  const command = commandIn(args);
 
-  if (!refused) {
+  if (command === undefined || !isRefused(command)) {
     return;
   }
 
   throw new GuardrailError(
-    `Refused: drush ${refused}. nune does not run raw SQL, drop, dump, sync or reinstall databases, and never targets site aliases.`,
+    `Refused: drush ${command}. nune does not run raw SQL, drop, dump, sync or reinstall databases, and never targets site aliases.`,
+    AFTER_REFUSAL,
   );
 }
 

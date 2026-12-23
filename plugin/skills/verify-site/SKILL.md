@@ -1,20 +1,22 @@
 ---
 name: verify-site
-description: Use for verifying a ticket's acceptance criteria on the local site with nune. Runs the right nune checks and pages per criterion at the depth merge danger sets, and reports PASS, ISSUES or BLOCKED with evidence.
+description: Use for verifying a ticket's acceptance criteria on the local site with nune. Runs nune checks and pages, or your own script when it proves more, at the depth merge danger sets, and reports PASS, ISSUES or BLOCKED with evidence.
 ---
 
 # verify-site
 
-Proves acceptance criteria on the local site with the `nune` CLI. `nune` measures, you judge. Every command prints one JSON object (`ok`, `summary`, `results`, `next`) and sets an exit code: 0 passed, 1 failed, 2 usage or config, 3 site not reachable, 4 refused by a guardrail.
+Proves acceptance criteria on the local site. Reach for the `nune` CLI first: one call covers status, errors, accessibility, overflow and screenshots. It is a shortcut, not the only proof. `nune` measures, you judge. Every command prints one JSON object (`ok`, `summary`, `results`, `next`) and sets an exit code: 0 passed, 1 failed, 2 usage or config, 3 site not reachable, 4 refused by a guardrail.
 
 Open a todo list with one entry per phase. Inputs: the approved criteria (each with its proposed proof), the merge danger level, and the affected pages from the brief.
 
 ## Rules
 
-- Never claim a pass without a `nune` result behind it. No result means unverified.
+- Never claim a pass without evidence someone can rerun or look at. No evidence means unverified.
+- When `nune` cannot express a check (double-click, drag, upload, several tabs), or your own script would prove it better, use that: a Playwright script, a project test, or a browser tool. It counts the same as a `nune` result. Do not bend a check to fit `nune`.
+- Keep such a script in the run folder, on the local site only. Record its command and result in the evidence, and in one line what `nune` lacked.
 - Never start, stop or rebuild containers or servers. If the site is down, tell the user.
 - Never run `nune env --fix` without the user's yes. It discards config that is not exported.
-- Never open a screenshot unless its check failed or `--compare` found a change.
+- Look at a screenshot whenever looking tells you more than the JSON: any visible change, a failed check, or a `--compare` difference. Skip it when nothing visible changed.
 - Read the JSON `summary` and `next` first. Do not paste full output into chat.
 - A page check that passes only on retry is `flaky`. Report it as ISSUES, never as clean.
 
@@ -43,7 +45,7 @@ Done when: every affected page reports a saved baseline.
 
 Pick the cheapest proof that settles the criterion. Add `--ac <id>` so results are tagged.
 
-| Criterion is about | Command |
+| Criterion is about | Start with |
 | --- | --- |
 | Code health, no regressions | `nune check` |
 | Page loads, no console errors or failed requests | `nune page <page> --ac <id>` |
@@ -54,6 +56,7 @@ Pick the cheapest proof that settles the criterion. Add `--ac <id>` so results a
 | Long, empty or unusual content | A fixture for each, then `nune page @name --full --ac <id>` |
 | Config, fields and displays | `nune config` |
 | Visual change must or must not happen | `nune page <page> --compare --ac <id>` |
+| Anything these cannot express | Your own script, a project test or a browser tool |
 
 Mark a criterion `needs-human` with a one-line reason when a browser cannot check it: email, third-party services, real devices and screen readers, exact design match, anything subjective.
 
@@ -64,9 +67,9 @@ Writing a steps file:
 - Wait for the state you need before you act on it, such as the results list before Escape.
 - For anything that opens, cover: open, use, Escape, where focus goes, a short viewport such as `[1280, 600]`, and a resize while open.
 
-FE package without a demo page: run `nune check` only. Every browser criterion is needs-human, reason "no demo page".
+FE package without a demo page: run `nune check`, and the package's own tests for behaviour. A browser criterion neither can prove is needs-human, reason "no demo page".
 
-Done when: every criterion has a nune result or a needs-human reason.
+Done when: every criterion has evidence or a needs-human reason.
 
 ## 4. Depth by merge danger
 
@@ -77,7 +80,7 @@ Done when: every criterion has a nune result or a needs-human reason.
 | Moderate | Plus `nune page --compare --full` on every page that shows the changed components. Baseline first. Steps for every changed interaction |
 | High | Plus steps at mobile and desktop widths for every journey through the change, and a written test plan for Gate 2 |
 
-For an XS ticket with Minimal merge danger, one piece of evidence per criterion is enough: a `nune page` screenshot for anything visible, otherwise one `nune` result. Skip the baseline unless something needs comparing.
+For an XS ticket with Minimal merge danger, one piece of evidence per criterion is enough: a `nune page` screenshot for anything visible, otherwise one check or test result. Skip the baseline unless something needs comparing.
 
 See `references/reading-results.md` for how to read the fields and what counts as a failure.
 
@@ -100,6 +103,6 @@ AC3 BLOCKED nune page exit 3, site not reachable
 AC4 needs-human  confirmation email, sent by a third party
 ```
 
-PASS needs a passing nune result. ISSUES needs the failing check and a path. BLOCKED needs the exit code or reason. End with a count of each and anything unverified.
+PASS needs passing evidence: a nune result, or the command and result of your own script or test. ISSUES needs the failing check and a path. BLOCKED needs the exit code or reason. End with a count of each and anything unverified.
 
 Done when: every criterion has a line and none is PASS without evidence.

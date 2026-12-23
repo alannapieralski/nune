@@ -17,14 +17,15 @@ Browser order: `NUNE_CHROME_PATH` or `browserPath` in config, then Playwright's 
 - `nune start <KEY>` marks a ticket run as active, creates `~/.nune/runs/<name>/<KEY>/` and records the current commit, which `check --changed` compares against. `nune stop [--keep-fixtures]` removes the run's fixtures and ends it. `nune active` exits 0 when a run is active, 1 when not.
 - `nune check [--changed] [--only a,b]` runs the configured checks. With `--changed`, `{files}` in a command becomes the changed files under that check's `cwd`; a check with no relevant files is skipped as ok. It also runs the house rules on new lines. Without `--changed`, `{files}` becomes `.`.
 - `nune stage <name>` marks the start of a stage. `nune times [KEY]` shows minutes per stage and the average over finished runs.
+- `nune usage [KEY]` shows how many tickets used each command and flag, and which commands nobody used. Every command run during a ticket is noted in the run folder's `usage.jsonl`: names, exit code and time, never values. Work done without `nune` is not counted. Set `NUNE_USAGE=off` to leave a call out, as the Stop hook does.
 - `nune page <name, /path or @fixture> [--full] [--widths 375,1280] [--baseline | --compare] [--steps file.yml] [--as user] [--mask "a,b"] [--tolerance 0.001] [--ac <id>]` reports status, console and page errors, failed requests, serious and critical axe violations, sideways overflow and a screenshot path per width. A width that fails is retried once; a pass on retry is marked `flaky`. With `--compare`, accessibility problems already in the baseline are counted in `axeKnown` and only new ones fail. Use the same widths, steps, user and mask for `--baseline` and `--compare`.
 
 For Drupal sites (`container` must be set):
 
 - `nune env` checks the site (a PHP fatal error in the response fails it), installed packages against `composer.lock`, Drupal boot, database updates, config drift and search indexes. `--fix` runs `updatedb`, `config:import`, `cache:rebuild` and `search-api:index`. The import discards config that is not exported.
-- `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. `nune unseed` removes them.
+- `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. Another file is read from the current folder or the run folder. `nune unseed` removes them.
 - `nune config --baseline` exports the active config before you start. `nune config` lists only what the run changed. `nune config --write` merges only those changes into the sync folder and leaves existing drift out.
-- `nune drush <args>` runs drush in the container. It refuses site aliases and commands that run raw SQL or that drop, dump, sync or reinstall a database. It is a guard rail, not a sandbox: `php:eval` and `php:script` can still run anything.
+- `nune drush <args>` runs drush in the container. It refuses site aliases and commands that run raw SQL or that drop, dump, sync or reinstall a database. Only the command is checked, not its arguments. Long output is cut to its end, and the full text is saved in the run folder. It is a guard rail, not a sandbox: `php:eval` and `php:script` can still run anything.
 - Add `--pretty` to any command for short text instead of JSON.
 
 Set `NUNE_HOME` to move the home folder from `~/.nune`.

@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs';
-import { basename, extname, join, resolve } from 'node:path';
+import { basename, extname } from 'node:path';
 import { textFlag, type Flags } from '../../../canon/core/args.js';
 import { UsageError } from '../../../canon/core/errors.js';
 import type { ProjectConfig } from '../../../canon/core/project/config_types.js';
@@ -7,7 +6,7 @@ import { DEFAULT_FULL_WIDTHS, DEFAULT_WIDTHS } from '../../../canon/core/project
 import type { PageMode, PageRequest } from '../page/page_request.js';
 import { isViewportSide, MAX_SIDE, MIN_SIDE } from '../page/viewport.js';
 import { parseSteps } from '../steps/steps.js';
-import { readInputFile } from '../../../canon/commands/command_input.js';
+import { findInputFile, readInputFile } from '../../../canon/commands/command_input.js';
 
 function readMode(flags: Flags): PageMode {
   if (flags.baseline && flags.compare) {
@@ -65,7 +64,6 @@ function readTolerance(flags: Flags): number | undefined {
   throw new UsageError('--tolerance is a share of pixels between 0 and 1, e.g. 0.005');
 }
 
-/** Reads the steps file from the current folder, else from the run folder. */
 function readSteps(flags: Flags, runDir: string): PageRequest['steps'] {
   const fileName = textFlag(flags, 'steps');
 
@@ -73,12 +71,7 @@ function readSteps(flags: Flags, runDir: string): PageRequest['steps'] {
     return undefined;
   }
 
-  let path = resolve(process.cwd(), fileName);
-
-  if (!existsSync(path)) {
-    path = join(runDir, fileName);
-  }
-
+  const path = findInputFile(fileName, runDir);
   const list = parseSteps(readInputFile(path, 'steps'));
 
   return {

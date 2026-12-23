@@ -6,7 +6,8 @@ const CANON_USAGE = [
   'stop [--keep-fixtures]',
   'active',
   'stage <name>',
-  'times',
+  'times [KEY]',
+  'usage [KEY]',
   'check [--changed] [--only a,b]',
 ];
 

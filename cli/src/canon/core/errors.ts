@@ -49,8 +49,8 @@ class UnreachableError extends ExpectedError {
 }
 
 class GuardrailError extends ExpectedError {
-  constructor(message: string) {
-    super(message, EXIT.refused, 'Use a local URL only.');
+  constructor(message: string, next = 'Use a local URL only.') {
+    super(message, EXIT.refused, next);
   }
 }
 

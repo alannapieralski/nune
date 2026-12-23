@@ -1,6 +1,6 @@
 # Back-end work on a Drupal ticket
 
-Read this when the ticket changes PHP, config, fields, migrations or an API. Run drush through `nune drush`.
+Read this when the ticket changes PHP, config, fields, migrations or an API. Prefer `nune drush`: it finds the container and refuses commands that would destroy the database. Call drush in the container yourself when `nune drush` cannot do the job, such as piped input. Never use that to run a command `nune drush` refused, unless the user says yes.
 
 ## Config
 

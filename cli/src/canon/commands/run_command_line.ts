@@ -7,6 +7,7 @@ import { resolveProject } from '../core/project/config.js';
 import { runsDir } from '../core/project/paths.js';
 import type { Report } from '../core/report/report.js';
 import { readRun, runDirFor } from '../core/run/run.js';
+import { logUse } from '../core/run/use_log.js';
 import { findCommand } from './registry.js';
 import { NOT_SET_UP } from './run/active.js';
 import { init } from './setup/init.js';
@@ -145,10 +146,20 @@ async function runCommand(commandLine: CommandLine, stack: Stack): Promise<Attem
   }
 }
 
+function logTicketUse({ name, flags }: CommandLine, { owner, outcome }: Attempt): void {
+  if (owner.ticket === null) {
+    return;
+  }
+
+  logUse(owner.reportDir, name, flags, outcome.exitCode);
+}
+
 async function runCommandLine(commandLineArguments: string[], stack: Stack): Promise<Report> {
   try {
     const commandLine = readCommandLine(commandLineArguments, stack);
     const attempt = await runCommand(commandLine, stack);
+
+    logTicketUse(commandLine, attempt);
 
     return {
       command: commandLine.name,

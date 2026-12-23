@@ -37,13 +37,22 @@ async function compareAfterRedesign(...flags: string[]) {
   };
 }
 
+describe('nune page --baseline', () => {
+  it('names the widths that already have problems', async () => {
+    const { exitCode, report } = await projectFor().nune('page', '/overflow', '--baseline');
+
+    expect(exitCode).toBe(0);
+    expect(report.summary).toBe('Baseline saved /overflow at 800px: loaded, but already has problems at 800px.');
+  });
+});
+
 describe('nune page --compare', () => {
   it('passes when nothing changed', async () => {
     const project = projectFor();
     const baseline = await project.nune('page', '/layout', '--baseline');
 
     expect(baseline.exitCode).toBe(0);
-    expect(baseline.report.summary).toBe('Baseline saved /layout at 800px: all passed.');
+    expect(baseline.report.summary).toBe('Baseline saved /layout at 800px: no problems.');
     expect(baseline.report.next).toBe('Make the change, then rerun with --compare.');
 
     const { exitCode, report } = await project.nune('page', '/layout', '--compare');

@@ -11,7 +11,8 @@
 - `overflowX`: true means sideways scroll at that width. Failure.
 - `flaky`: passed only on the retry. Report as ISSUES.
 - `changed`: with `--compare`. True means more pixels differ than the tolerance allows (`changedRatio`, 0.1% unless set). Open `diffImage` and decide if the change was intended.
-- `screenshot`: path only. Open it only for a failure or a change.
+- `screenshot`: path only. Open it for any visible change, a failure or a difference.
+- With `--baseline`, `ok` only means the page loaded. The summary names the widths that already have problems: they were there before your change.
 
 ## nune check
 

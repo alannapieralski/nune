@@ -17,6 +17,8 @@ long-title:
   fields: { title: A very long title, field_slices: ["@text-slice"] }
 ```
 
+`nune seed <file>` reads another file, from the current folder or the run folder.
+
 Open it with `nune page @long-title`. A `user` fixture works with `--as <name>`.
 
 ## Steps

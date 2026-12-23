@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DrupalProject } from '../../support/drupal_project.js';
 import type { TestProject } from '../../support/project.js';
@@ -57,12 +58,35 @@ describe('nune drush', () => {
     });
   });
 
+  it.each([
+    ['many lines', Array.from({
+      length: 100,
+    }, (_, index) => `line ${index}`).join('\n')],
+    ['one very long line', `start${'"'.repeat(9000)}`],
+  ])('says when it cut the output, and saves all of it: %s', async (_, stdout) => {
+    const project = await startedProject();
+
+    project.drushAnswers({
+      'pm:list': {
+        stdout,
+      },
+    });
+
+    const { report } = await project.nune('drush', 'pm:list');
+
+    expect(report.summary).toBe('drush pm:list finished. Only the end of the output is shown.');
+
+    const [, path] = report.next.split('Full output: ');
+
+    expect(readFileSync(path, 'utf8')).toContain(stdout);
+  });
+
   it('refuses destructive commands before drush runs', async () => {
     const project = new DrupalProject();
     const { exitCode, report } = await project.nune('drush', 'sql:drop', '-y');
 
     expect(exitCode).toBe(4);
-    expect(report.next).toBe('Use a local URL only.');
+    expect(report.next).toContain('Ask the user');
     expect(project.drushCalls()).toEqual([]);
   });
 
@@ -119,6 +143,14 @@ describe('nune seed and unseed', () => {
       ok: true,
       next: '`nune stop` removes them.',
     });
+  });
+
+  it('finds a named file in the run folder', async () => {
+    const project = await startedProject();
+
+    project.writeRun('ABC-1', 'demo.yml', 'editor: { type: user, fields: { name: editor } }\n');
+
+    expect((await project.nune('seed', 'demo.yml')).report.summary).toBe('Created 1 fixtures.');
   });
 
   it('leaves nothing behind when creating fails', async () => {

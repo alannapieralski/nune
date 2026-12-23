@@ -4,7 +4,7 @@ import { EXIT, UsageError } from '../../../canon/core/errors.js';
 import { runPage } from '../page/page.js';
 import type { PageMode, PageRequest } from '../page/page_request.js';
 import { resolveTarget } from '../page/target.js';
-import type { WidthResult } from '../page/width_result.js';
+import { isClean, type WidthResult } from '../page/width_result.js';
 import { failuresIn } from '../../../canon/commands/command_input.js';
 import type { WebSite } from '../web_site.js';
 import { readMode, readSteps, readTolerance, readWidths } from './page_flags.js';
@@ -19,8 +19,24 @@ const VERBS: Record<PageMode, string> = {
   compare: 'Compared',
 };
 
-function verdictOf(results: WidthResult[]): string {
+function baselineVerdict(results: WidthResult[]): string {
+  const withProblems = results.filter((result) => !isClean(result));
+
+  if (withProblems.length === 0) {
+    return 'no problems';
+  }
+
+  const widths = withProblems.map(({ width }) => width).join(', ');
+
+  return `loaded, but already has problems at ${widths}px`;
+}
+
+function verdictOf(results: WidthResult[], mode: PageMode): string {
   const failed = failuresIn(results);
+
+  if (failed.length === 0 && mode === 'baseline') {
+    return baselineVerdict(results);
+  }
 
   if (failed.length === 0) {
     return 'all passed';
@@ -44,7 +60,7 @@ function summarise(results: WidthResult[], { mode, target }: PageRequest, criter
 
   const widths = results.map(({ width }) => width).join(', ');
 
-  return `${prefix}${VERBS[mode]} ${target.label} at ${widths}px: ${verdictOf(results)}${flakyNote}.`;
+  return `${prefix}${VERBS[mode]} ${target.label} at ${widths}px: ${verdictOf(results, mode)}${flakyNote}.`;
 }
 
 function suggestNext(results: WidthResult[], mode: PageMode): string {
