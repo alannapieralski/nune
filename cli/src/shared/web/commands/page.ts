@@ -2,6 +2,7 @@ import { listFlag, textFlag } from '../../../canon/core/args.js';
 import type { Command, CommandInput, CommandOutcome } from '../../../canon/core/command.js';
 import { EXIT, UsageError } from '../../../canon/core/errors.js';
 import { runPage } from '../page/page.js';
+import { failureReasons } from '../page/failure_reasons.js';
 import type { PageMode, PageRequest } from '../page/page_request.js';
 import { resolveTarget } from '../page/target.js';
 import { isClean, type WidthResult } from '../page/width_result.js';
@@ -28,7 +29,7 @@ function baselineVerdict(results: WidthResult[]): string {
 
   const widths = withProblems.map(({ width }) => width).join(', ');
 
-  return `loaded, but already has problems at ${widths}px`;
+  return `loaded, but already has problems at ${widths}px: ${failureReasons(withProblems)}`;
 }
 
 function verdictOf(results: WidthResult[], mode: PageMode): string {
@@ -42,7 +43,7 @@ function verdictOf(results: WidthResult[], mode: PageMode): string {
     return 'all passed';
   }
 
-  return `${failed.length} of ${results.length} widths failed`;
+  return `${failed.length} of ${results.length} widths failed: ${failureReasons(failed)}`;
 }
 
 function summarise(results: WidthResult[], { mode, target }: PageRequest, criterion?: string): string {

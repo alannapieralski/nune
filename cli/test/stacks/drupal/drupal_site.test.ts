@@ -153,6 +153,15 @@ describe('nune seed and unseed', () => {
     expect((await project.nune('seed', 'demo.yml')).report.summary).toBe('Created 1 fixtures.');
   });
 
+  it('says which fixtures a second seed removed', async () => {
+    const project = await startedProject();
+
+    project.writeRun('ABC-1', 'fixtures.yml', 'editor: { type: user, fields: { name: editor } }\n');
+    await project.nune('seed');
+
+    expect((await project.nune('seed')).report.summary).toBe('Created 1 fixtures. Removed the 1 seeded before: editor. To have both, put them in one file.');
+  });
+
   it('leaves nothing behind when creating fails', async () => {
     const project = await startedProject();
 

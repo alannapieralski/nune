@@ -219,6 +219,9 @@ describe('nune check --changed', () => {
   it('skips a check when no changed file is relevant', async () => {
     const project = new TestProject({
       checks: {
+        lint: {
+          cmd: 'echo fine',
+        },
         list: {
           ...listFiles,
           ext: ['js'],
@@ -232,11 +235,15 @@ describe('nune check --changed', () => {
 
     expect(exitCode).toBe(0);
 
-    expect(report.results[0]).toMatchObject({
+    expect(report.summary).toBe('1 of 2 checks passed. Skipped, no changed files: list.');
+
+    expect(report.results.at(-1)).toMatchObject({
       ok: true,
       skipped: true,
       output: 'skipped: no relevant changed files',
     });
+
+    expect((await project.nune('check', '--changed', '--only', 'list')).report.summary).toBe('Nothing was checked: no changed files for list.');
   });
 
   it('never passes secret or excluded files to a check', async () => {

@@ -88,7 +88,7 @@ describe('nune page', () => {
     const { exitCode, report, result } = await checkPage('/console-error');
 
     expect(exitCode).toBe(1);
-    expect(report.summary).toBe('Checked /console-error at 800px: 1 of 1 widths failed.');
+    expect(report.summary).toBe('Checked /console-error at 800px: 1 of 1 widths failed: console errors.');
     expect(report.next).toBe('Open the failing screenshot or diffImage, fix, rerun.');
     expect(result.consoleErrors).toEqual(['fixture console error']);
   });
@@ -236,6 +236,19 @@ describe('nune page --as', () => {
 
     expect(exitCode).toBe(0);
     expect(report.results[0].screenshot).toMatch(/account--as-editor-800\.png$/);
+  });
+
+  it('logs in as a user fixture by its fixture name', async () => {
+    const project = drupalProject({
+      stdout: `${site.url}/login\n`,
+    });
+
+    await project.nune('start', 'ABC-1');
+    project.writeRun('ABC-1', 'fixtures.yml', 'editor: { type: user, fields: { name: someone-else } }\n');
+    await project.nune('seed');
+    await project.nune('page', '/account', '--as', 'editor');
+
+    expect(project.drushCalls().at(-1)).toContain('user:login --uid=1 ');
   });
 
   it.each([

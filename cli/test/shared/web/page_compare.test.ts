@@ -42,7 +42,7 @@ describe('nune page --baseline', () => {
     const { exitCode, report } = await projectFor().nune('page', '/overflow', '--baseline');
 
     expect(exitCode).toBe(0);
-    expect(report.summary).toBe('Baseline saved /overflow at 800px: loaded, but already has problems at 800px.');
+    expect(report.summary).toBe('Baseline saved /overflow at 800px: loaded, but already has problems at 800px: sideways scroll.');
   });
 });
 

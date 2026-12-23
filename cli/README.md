@@ -23,7 +23,7 @@ Browser order: `NUNE_CHROME_PATH` or `browserPath` in config, then Playwright's 
 For Drupal sites (`container` must be set):
 
 - `nune env` checks the site (a PHP fatal error in the response fails it), installed packages against `composer.lock`, Drupal boot, database updates, config drift and search indexes. `--fix` runs `updatedb`, `config:import`, `cache:rebuild` and `search-api:index`. The import discards config that is not exported.
-- `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. Another file is read from the current folder or the run folder. `nune unseed` removes them.
+- `nune seed [file]` creates the entities in `fixtures.yml` in the run folder, published. Another file is read from the current folder or the run folder. Seeding again removes the earlier fixtures, and says so. `nune unseed` removes them.
 - `nune config --baseline` exports the active config before you start. `nune config` lists only what the run changed. `nune config --write` merges only those changes into the sync folder and leaves existing drift out.
 - `nune drush <args>` runs drush in the container. It refuses site aliases and commands that run raw SQL or that drop, dump, sync or reinstall a database. Only the command is checked, not its arguments. Long output is cut to its end, and the full text is saved in the run folder. It is a guard rail, not a sandbox: `php:eval` and `php:script` can still run anything.
 - Add `--pretty` to any command for short text instead of JSON.
@@ -76,7 +76,7 @@ long-title:
   fields: { title: A very long title, field_slices: ["@text-slice"] }
 ```
 
-Open it with `nune page @long-title`. A `user` fixture works with `--as <name>`.
+Open it with `nune page @long-title`. A `user` fixture works with `--as <name>`, by its fixture name or its username. Seeding fails if the site drops the user's roles.
 
 ## Steps
 

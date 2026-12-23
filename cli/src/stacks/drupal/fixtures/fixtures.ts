@@ -33,6 +33,12 @@ function fixtureUrl(runDir: string, name: string): string | undefined {
   return fixture?.url ?? undefined;
 }
 
+function fixtureUserId(runDir: string, name: string): string | undefined {
+  const user = readFixtures(runDir).find((record) => record.type === 'user' && record.name === name);
+
+  return user?.id;
+}
+
 function removeFixtures(project: Project, runDir: string): FixtureRemoval {
   const records = readFixtures(runDir);
 
@@ -103,5 +109,7 @@ function createFixtures(project: Project, runDir: string, specs: FixtureSpec[]):
 export {
   createFixtures,
   fixtureUrl,
+  fixtureUserId,
+  readFixtures,
   removeFixtures,
 };

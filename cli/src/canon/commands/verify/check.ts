@@ -42,6 +42,21 @@ function failedReport(results: CheckResult[], failed: CheckResult[], rerun: stri
   };
 }
 
+function passedSummary(results: CheckResult[]): string {
+  const skipped = results.filter((result) => result.skipped);
+  const skippedNames = skipped.map(({ name }) => name).join(', ');
+
+  if (skipped.length === 0) {
+    return `${results.length} checks passed.`;
+  }
+
+  if (skipped.length === results.length) {
+    return `Nothing was checked: no changed files for ${skippedNames}.`;
+  }
+
+  return `${results.length - skipped.length} of ${results.length} checks passed. Skipped, no changed files: ${skippedNames}.`;
+}
+
 function report(results: CheckResult[], isChangedOnly: boolean): CommandOutcome {
   const failed = failuresIn(results);
   const [firstFailed] = failed;
@@ -65,9 +80,9 @@ function report(results: CheckResult[], isChangedOnly: boolean): CommandOutcome 
 
   return {
     exitCode: EXIT.ok,
-    summary: `${results.length} checks passed.`,
+    summary: passedSummary(results),
     results,
-    next: 'Checks are clean.',
+    next: 'No failures.',
   };
 }
 

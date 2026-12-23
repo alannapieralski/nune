@@ -9,6 +9,7 @@ import { guardRequests } from './request_guard.js';
 type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
 type LoginRequest = {
   project: Project;
+  runDir: string;
   user: string;
   site: WebSite;
 };
@@ -24,8 +25,8 @@ async function openLoginLink(context: BrowserContext, link: string, user: string
 }
 
 /** Logs in through a one-time link and returns the cookies to reuse. */
-async function logIn(browser: Browser, { project, user, site }: LoginRequest): Promise<Session> {
-  const link = site.createLoginLink(project, user);
+async function logIn(browser: Browser, { project, runDir, user, site }: LoginRequest): Promise<Session> {
+  const link = site.createLoginLink(project, runDir, user);
 
   const context = await browser.newContext({
     ignoreHTTPSErrors: allowsAnyCertificate(project.config),

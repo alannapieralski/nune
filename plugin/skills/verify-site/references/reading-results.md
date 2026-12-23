@@ -16,7 +16,7 @@
 
 ## nune check
 
-Each entry has `name`, `ok`, `skipped`, `exitCode`, `errors` (file, line, rule, message). `skipped` means no relevant file changed. "Nothing was checked" is not a pass: report it as unverified. With `newLinesOnly`, `output` says how many problems were already there. `--changed` limits checks to changed files. `--only a,b` runs named checks.
+Each entry has `name`, `ok`, `skipped`, `exitCode`, `errors` (file, line, rule, message). `skipped` means no relevant file changed, and the summary names those checks. "Nothing was checked" is not a pass: report it as unverified. With `newLinesOnly`, `output` says how many problems were already there. `--changed` limits checks to changed files. `--only a,b` runs named checks.
 
 ## Exit codes
 

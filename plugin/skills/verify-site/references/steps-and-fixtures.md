@@ -17,9 +17,9 @@ long-title:
   fields: { title: A very long title, field_slices: ["@text-slice"] }
 ```
 
-`nune seed <file>` reads another file, from the current folder or the run folder.
+`nune seed <file>` reads another file, from the current folder or the run folder. Each `nune seed` removes what the last one created, so keep everything you need at once in one file.
 
-Open it with `nune page @long-title`. A `user` fixture works with `--as <name>`.
+Open it with `nune page @long-title`. A `user` fixture works with `--as <name>`, by its fixture name or its username. Seeding fails if the site drops the user's roles: with the Personas module, set `personas: [administrator]` instead of `roles`.
 
 ## Steps
 

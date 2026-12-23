@@ -104,13 +104,16 @@ function shorten(result: WidthResult): WidthResult {
 }
 
 /** Logs in once for all widths, when the page is to be seen as a user. */
-async function openSession(browser: Browser, { site, project, user }: PageRequest): Promise<Session | undefined> {
+async function openSession(browser: Browser, request: PageRequest): Promise<Session | undefined> {
+  const { site, project, runDir, user } = request;
+
   if (!user) {
     return undefined;
   }
 
   return logIn(browser, {
     project,
+    runDir,
     user,
     site,
   });

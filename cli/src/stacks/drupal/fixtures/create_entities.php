@@ -73,6 +73,18 @@ $reportCreated = function ($entity, array $spec) use ($report) {
   ]);
 };
 
+$rolesOf = function ($entity) {
+  return $entity instanceof \Drupal\user\UserInterface ? $entity->getRoles(TRUE) : [];
+};
+
+$assertRolesKept = function ($entity, array $wantedRoles, string $name) use ($rolesOf) {
+  $lostRoles = array_diff($wantedRoles, $rolesOf($entity));
+
+  if ($lostRoles) {
+    throw new \RuntimeException("$name was saved without its roles (" . implode(', ', $lostRoles) . '). A module on this site sets roles another way. With Personas, set the personas field instead of roles');
+  }
+};
+
 $reportUrl = function ($entity, string $name) use ($report) {
   if (!$entity->hasLinkTemplate('canonical')) {
     return;
@@ -87,11 +99,14 @@ try {
 
     $setFields($entity, $spec);
     $publish($entity, $spec);
+
+    $wantedRoles = $rolesOf($entity);
     $entity->save();
 
     $refs[$spec['name']] = $entity;
 
     $reportCreated($entity, $spec);
+    $assertRolesKept($entity, $wantedRoles, $spec['name']);
     $reportUrl($entity, $spec['name']);
   }
 

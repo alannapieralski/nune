@@ -3,11 +3,21 @@ import { findInputFile, readInputFile, requireRun } from '../../../canon/command
 import type { CommandInput, CommandOutcome } from '../../../canon/core/command.js';
 import { EXIT } from '../../../canon/core/errors.js';
 import type { FixtureRecord } from '../../../canon/core/stack.js';
-import { createFixtures } from '../fixtures/fixtures.js';
+import { createFixtures, readFixtures } from '../fixtures/fixtures.js';
 import { parseFixtures } from '../fixtures/parse.js';
 
 const DEFAULT_FIXTURE_FILE = 'fixtures.yml';
 const REMOVAL_NOTE = '`nune stop` removes them.';
+
+function describeReplaced(replaced: FixtureRecord[]): string {
+  if (replaced.length === 0) {
+    return '';
+  }
+
+  const names = replaced.map(({ name }) => name).join(', ');
+
+  return ` Removed the ${replaced.length} seeded before: ${names}. To have both, put them in one file.`;
+}
 
 function suggestNext(records: FixtureRecord[]): string {
   const page = records.find(({ url, type }) => url && type === 'node');
@@ -28,11 +38,12 @@ function seed({ project, run, args: [fileName] }: CommandInput): CommandOutcome 
   }
 
   const specs = parseFixtures(readInputFile(path, 'fixture'));
+  const replaced = readFixtures(runDir);
   const records = createFixtures(project, runDir, specs);
 
   return {
     exitCode: EXIT.ok,
-    summary: `Created ${records.length} fixtures.`,
+    summary: `Created ${records.length} fixtures.${describeReplaced(replaced)}`,
     results: records,
     next: suggestNext(records),
   };
