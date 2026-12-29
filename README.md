@@ -64,6 +64,10 @@ While developing, load the plugin for one session with `claude --plugin-dir ~/De
 
 The PRDs that define all of this live in the "Nune" Claude Doc, Skill PRDs tab.
 
+## Notes
+
+[`docs/notes/`](docs/notes/) holds the Obsidian notes behind nune. Open the folder as a vault in Obsidian to follow the links, starting from `Nune.md` and `Numiko Dev AI framework.md`.
+
 ## Rules every part follows
 
 - `SKILL.md` says when to do something; a file in `references/` says how, one topic per file. A new stack (a technology such as Drupal) gets its own folder under `cli/src/stacks/` and `references/backend/`; what several web stacks share goes in `cli/src/shared/web/`.
